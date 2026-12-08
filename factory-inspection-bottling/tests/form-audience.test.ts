@@ -7,6 +7,7 @@ import {
 } from "../src/lib/form-audience";
 import {
   canTransition,
+  formPeriodLabel,
   inspectionKindLabel,
   isResultIncomplete,
   validateInspection,
@@ -37,7 +38,17 @@ describe("form audience", () => {
     ).toBe("ช่าง · รายเดือน");
     expect(
       inspectionKindLabel({ formFamily: "tbm-2000", inspectionType: "tbm" }),
-    ).toBe("ช่าง · TBM 2000 ชม.");
+    ).toBe("ช่าง · TBM 2,000 ชม.");
+  });
+});
+
+describe("form period labels", () => {
+  it("keeps sibling TBM series distinct in the form picker", () => {
+    expect(formPeriodLabel("tbm-1000", "tbm")).toBe("TBM 1,000 ชม.");
+    expect(formPeriodLabel("tbm-2000", "tbm")).toBe("TBM 2,000 ชม.");
+    expect(formPeriodLabel("tbm-ebi", "tbm")).toBe("TBM EBI");
+    expect(formPeriodLabel("maintenance", "monthly")).toBe("รายเดือน");
+    expect(formPeriodLabel(undefined, undefined)).toBe("รายวัน");
   });
 });
 

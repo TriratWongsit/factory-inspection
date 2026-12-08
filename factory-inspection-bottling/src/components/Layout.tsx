@@ -300,12 +300,15 @@ export default function Layout() {
                   className="icon-button"
                   aria-label="ออกจากระบบ"
                   title="ออกจากระบบ"
-                  onClick={() => {
+                  onClick={async () => {
                     if (
                       !app.unsavedChanges ||
-                      window.confirm(
-                        "ยังมีผลตรวจที่ไม่บันทึก ต้องการออกจากระบบหรือไม่?",
-                      )
+                      (await app.confirm({
+                        title: "ออกจากระบบหรือไม่?",
+                        message: "ยังมีผลตรวจที่ไม่บันทึก หากออกตอนนี้ข้อมูลที่กรอกจะหายไป",
+                        confirmLabel: "ออกจากระบบ",
+                        danger: true,
+                      }))
                     )
                       void app.signOut();
                   }}

@@ -1,11 +1,12 @@
 import { currentForms } from "../lib/form-audience";
-import { frequencyLabels } from "../lib/workflow";
+import { formPeriodLabel } from "../lib/workflow";
 import { hasWorkflowRole } from "../lib/access";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useApp, errorText } from "./AppContext";
 import { ErrorBox, Loading, PageHead } from "./UI";
 import { SelectedMachine } from "./MachinePhoto";
+import SignatureReminder from "./SignatureReminder";
 import {
   activeFormVersions,
   inspection,
@@ -156,6 +157,7 @@ export default function InspectionStart() {
         title="เริ่มตรวจเครื่องจักร"
         description="เลือกเครื่อง แบบฟอร์ม และวันที่ตรวจ"
       />
+      <SignatureReminder uid={p?.uid} role={p ? "operator" : null} />
       <div className="inspection-start">
         <section className="panel user-panel inspection-start-form">
           <h2>ข้อมูลการตรวจ</h2>
@@ -190,7 +192,7 @@ export default function InspectionStart() {
                 )}
                 {forms.map((t) => (
                   <option key={t.id} value={t.id}>
-                    {frequencyLabels[t.frequency]} · {t.formCode} · ฉบับ{" "}
+                    {formPeriodLabel(t.formFamily, t.frequency)} · {t.formCode} · ฉบับ{" "}
                     {t.version}
                   </option>
                 ))}

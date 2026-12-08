@@ -1,7 +1,9 @@
 import {
   createContext,
   useContext,
+  useCallback,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -16,6 +18,7 @@ import {
 } from "../lib/access";
 import { syncAuthenticatedEmail } from "../services/auth-emails";
 import type { Machine, Role, UserProfile } from "../types";
+import ConfirmDialog, { type ConfirmRequest } from "./ConfirmDialog";
 interface Context {
   unsavedChanges: boolean;
   setUnsavedChanges: (dirty: boolean) => void;
@@ -30,6 +33,7 @@ interface Context {
   cloud: boolean;
   message: string;
   notify: (s: string) => void;
+  confirm: (request: ConfirmRequest) => Promise<boolean>;
   refresh: () => Promise<void>;
   signIn: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -45,6 +49,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [loading, setLoading] = useState(configured),
     [message, notify] = useState("");
   const [unsavedChanges, setUnsavedChanges] = useState(false);
+  const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(
+    null,
+  );
+  const confirmResolve = useRef<((ok: boolean) => void) | null>(null);
+  const confirm = useCallback((request: ConfirmRequest) => {
+    confirmResolve.current?.(false);
+    setConfirmRequest(request);
+    return new Promise<boolean>((resolve) => {
+      confirmResolve.current = resolve;
+    });
+  }, []);
+  const closeConfirm = (ok: boolean) => {
+    confirmResolve.current?.(ok);
+    confirmResolve.current = null;
+    setConfirmRequest(null);
+  };
   const workspace = resolveWorkspace(profile, preferred);
   const role =
     workspace === "admin"
@@ -188,6 +208,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         cloud: isApproved(profile),
         message,
         notify,
+        confirm,
         refresh,
         signIn: async () => {
           try {
@@ -202,6 +223,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }}
     >
       {children}
+      <ConfirmDialog request={confirmRequest} onClose={closeConfirm} />
     </AppContext.Provider>
   );
 }

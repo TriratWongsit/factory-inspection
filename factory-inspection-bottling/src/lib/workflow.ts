@@ -41,13 +41,17 @@ export function inspectionKindLabel(
   const audience = inspectionAudience(d);
   const who =
     audience === "maintenance" ? "ช่าง" : audience === "shared" ? "OP+ช่าง" : "OP";
-  const tbm = /^tbm-(\d+)$/.exec(d.formFamily || "");
-  const period = tbm
-    ? `TBM ${tbm[1]} ชม.`
-    : d.inspectionType
-      ? frequencyLabels[d.inspectionType]
-      : "รายวัน";
-  return `${who} · ${period}`;
+  return `${who} · ${formPeriodLabel(d.formFamily, d.inspectionType)}`;
+}
+// Period label that keeps sibling TBM series (1000 / 2000 hours) distinct.
+export function formPeriodLabel(
+  formFamily?: string,
+  frequency?: InspectionFrequency,
+) {
+  const tbm = /^tbm-(\d+)$/.exec(formFamily || "");
+  if (tbm) return `TBM ${Number(tbm[1]).toLocaleString("th-TH")} ชม.`;
+  if (formFamily === "tbm-ebi") return "TBM EBI";
+  return frequency ? frequencyLabels[frequency] : "รายวัน";
 }
 export function canTransition(
   d: Inspection,

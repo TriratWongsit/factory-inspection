@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight, PenLine } from "lucide-react";
-import { errorText } from "./AppContext";
+import { errorText, useApp } from "./AppContext";
 import { ErrorBox } from "./UI";
 import { verifySignature } from "../lib/firebase";
 import {
@@ -36,6 +36,7 @@ export default function BulkActions({
     onSuccess: (ids: Set<string>) => void;
   };
 }) {
+  const app = useApp();
   const [opened, setOpened] = useState(false);
   const [filter, setFilter] = useState<"all" | "normal" | "abnormal">("all");
   const [selected, setSelected] = useState<string[]>([]);
@@ -63,9 +64,11 @@ export default function BulkActions({
     if (lock.current || !chosen.length) return;
     const countX = chosen.filter(hasAbnormalResult).length;
     if (
-      !window.confirm(
-        `${label} ${chosen.length} รายการ\nปกติ ${chosen.length - countX} รายการ · พบ X ${countX} รายการ\nผู้ลงนาม: ${profile.name}\nบทบาท: ${role === "reviewer" ? "ผู้ตรวจสอบ" : "ผู้รับทราบ"}\n\nระบบจะบันทึกลายเซ็นในเอกสารแต่ละรายการ ยืนยันหรือไม่?`,
-      )
+      !(await app.confirm({
+        title: `${label} ${chosen.length} รายการ?`,
+        message: `ปกติ ${chosen.length - countX} รายการ · พบ X ${countX} รายการ\nผู้ลงนาม: ${profile.name}\nบทบาท: ${role === "reviewer" ? "ผู้ตรวจสอบ" : "ผู้รับทราบ"}\n\nระบบจะบันทึกลายเซ็นในเอกสารแต่ละรายการ`,
+        confirmLabel: label,
+      }))
     )
       return;
     lock.current = true;

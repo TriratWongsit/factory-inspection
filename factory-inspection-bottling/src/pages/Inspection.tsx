@@ -25,6 +25,7 @@ import {
 } from "../services/repository";
 import {
   canTransition,
+  inspectionKindLabel,
   statusLabels,
   inspectionStatusLabel,
   thaiDate,
@@ -34,6 +35,7 @@ import {
 import type {
   AuditLog,
   Inspection as InspectionType,
+  Role,
   Status,
   TemplateVersion,
   DocumentSignatures,
@@ -44,6 +46,7 @@ import { signatureRoles, signatureEligible } from "../lib/signature-mapping";
 import MonthlySignAction from "../components/MonthlySignAction";
 import InspectionStart from "../components/InspectionStart";
 import TbmFields from "../components/TbmFields";
+import SignatureReminder from "../components/SignatureReminder";
 import { InspectionReferenceImages, useInspectionReferenceImages } from "../components/InspectionReferenceImages";
 import { canAccess } from "../lib/access";
 export default function Inspection() {
@@ -71,16 +74,21 @@ function InspectionDocument() {
   const references = useInspectionReferenceImages(t);
   const blocker = useBlocker(dirty);
   const setUnsavedChanges = app.setUnsavedChanges;
+  const confirmAction = app.confirm;
   useEffect(() => {
     setUnsavedChanges(dirty);
     return () => setUnsavedChanges(false);
   }, [dirty, setUnsavedChanges]);
   useEffect(() => {
     if (blocker.state !== "blocked") return;
-    if (window.confirm("มีผลตรวจที่ยังไม่บันทึก ต้องการออกจากหน้านี้หรือไม่?"))
-      blocker.proceed();
-    else blocker.reset();
-  }, [blocker]);
+    void confirmAction({
+      title: "ออกจากหน้านี้หรือไม่?",
+      message: "มีผลตรวจที่ยังไม่บันทึก หากออกตอนนี้ข้อมูลที่กรอกจะหายไป",
+      confirmLabel: "ออกโดยไม่บันทึก",
+      cancelLabel: "อยู่ต่อ",
+      danger: true,
+    }).then((ok) => (ok ? blocker.proceed?.() : blocker.reset?.()));
+  }, [blocker, confirmAction]);
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -136,6 +144,16 @@ function InspectionDocument() {
       (d.ownerUid === app.profile.uid &&
         hasWorkflowRole(app.profile, "operator"))),
   );
+  const signerRole: Role | null =
+    !d || !app.profile
+      ? null
+      : editable
+        ? "operator"
+        : canTransition(d, "Reviewed", app.profile)
+          ? "reviewer"
+          : canTransition(d, "Acknowledged", app.profile)
+            ? "acknowledger"
+            : null;
   if (loading) return <Loading />;
   if (!d || !t)
     return (
@@ -199,9 +217,11 @@ function InspectionDocument() {
             ? "รับรองและลงนาม"
             : "รับทราบและลงนาม";
       if (
-        !window.confirm(
-          `${verb}\nเครื่องจักร: ${d.machineName}\nวันที่ตรวจ: ${d.date}\nผู้ลงนาม: ${app.profile.name}\n\nยืนยันดำเนินการหรือไม่?`,
-        )
+        !(await app.confirm({
+          title: `${verb}?`,
+          message: `เครื่องจักร: ${d.machineName}\nแบบฟอร์ม: ${inspectionKindLabel(d)}\nวันที่ตรวจ: ${d.date}\nผู้ลงนาม: ${app.profile.name}`,
+          confirmLabel: verb,
+        }))
       )
         return;
     }
@@ -253,6 +273,7 @@ function InspectionDocument() {
         <ArrowLeft size={16} />
         กลับหน้างานของฉัน
       </Link>
+      <SignatureReminder uid={app.profile?.uid} role={signerRole} />
       {editable ? (
         <section className="inspection-machine panel">
           <div className="inspection-machine-meta">
