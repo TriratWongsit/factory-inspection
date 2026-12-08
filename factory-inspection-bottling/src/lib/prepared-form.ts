@@ -11,6 +11,7 @@ import {
 import { cellCoordinates, columnLabel } from "./cell-address";
 import { fillBlankAssetHeader } from "./document-mapping";
 import { containImage } from "./signature-image";
+import { signatureForBox } from "./pdf-signature-image";
 import { createAngsanaText, PDF_FONT_RESOURCE_URL } from "./pdf-typography";
 import { profileLayout } from "./print-profile";
 import { officeReportGeometry, officeReportPlan } from "./office-report";
@@ -220,16 +221,20 @@ export async function preparedPdf(
   }
   for (const signature of plan.signatures) {
     const { b, page } = box(signature.address);
-    const w = b.width * (signature.summary ? 0.38 : 1),
-      h = b.height;
-    const size = containImage(
-      signature.width,
-      signature.height,
-      { x: b.x + b.width - w, y: b.y, width: w, height: h },
-      0.45,
-    );
-    const image = await pdf.embedPng(signature.signatureImage);
-    page.drawImage(image, size);
+    const target = signature.summary
+      ? footerSignatureTarget(signature.address, b, layout, text)
+      : { x: b.x + 0.6, y: b.y + 0.6, width: b.width - 1.2, height: b.height - 1.2 };
+    const fitted = signatureForBox(signature, target.width, target.height);
+    const image = await pdf.embedPng(fitted.bytes);
+    page.drawImage(image, {
+      x: target.x + (target.width - fitted.width) / 2,
+      // Footer signatures sit on the underline; daily cells are centred.
+      y: signature.summary
+        ? target.y
+        : target.y + (target.height - fitted.height) / 2,
+      width: fitted.width,
+      height: fitted.height,
+    });
   }
   if (
     paper === "original" ||
@@ -335,4 +340,42 @@ export async function preparedExcel(
     sheet.addImage(imageId, range as Parameters<typeof sheet.addImage>[1]);
   }
   return workbook.xlsx.writeBuffer();
+}
+
+type Rect = { x: number; y: number; width: number; height: number };
+// Places a footer signature over the underline of labels such as
+// "เจ้าหน้าที่(ผู้รับผิดชอบ) ______" by measuring the label with the same
+// Angsana metrics, scaled from the Excel cell width to the printed cell.
+export function footerSignatureTarget(
+  address: string,
+  b: Rect,
+  layout: { cells: { address: string; text: string; style: number }[]; styles: { size?: number; horizontal?: string }[]; columns: { index: number; width: number }[]; merges: { r1: number; c1: number; r2: number; c2: number }[] },
+  text: { width(text: string, size: number): number },
+): Rect {
+  const fallback = { x: b.x + b.width * 0.55, y: b.y, width: b.width * 0.42, height: b.height * 1.35 };
+  const cell = layout.cells.find((c) => c.address === address);
+  const match = cell?.text.match(/^(.*?)(_{3,})/);
+  const style = cell ? layout.styles[cell.style] : undefined;
+  if (!cell || !match || (style?.horizontal && style.horizontal !== "left"))
+    return fallback;
+  const { r, c } = cellCoordinates(address);
+  const merge = layout.merges.find((m) => m.r1 === r && m.c1 === c);
+  const last = merge ? merge.c2 : c;
+  const excelWidth = layout.columns
+    .filter((col) => col.index >= c && col.index <= last)
+    .reduce((sum, col) => sum + col.width, 0);
+  if (!(excelWidth > 0)) return fallback;
+  const scale = b.width / excelWidth,
+    size = style?.size || 16,
+    indent = 1.5;
+  const start = b.x + scale * (indent + text.width(match[1], size));
+  // The prepared PDF was typeset by the office renderer, whose underscores
+  // run about 12% narrower than the Angsana advance widths measured here.
+  const end = Math.min(
+    b.x + b.width,
+    start + scale * text.width(match[2], size) * 0.88,
+  );
+  if (!(end - start > 8)) return fallback;
+  // Let the signature rise above the thin footer row, like a pen signature.
+  return { x: start, y: b.y + b.height * 0.08, width: end - start, height: b.height * 1.45 };
 }

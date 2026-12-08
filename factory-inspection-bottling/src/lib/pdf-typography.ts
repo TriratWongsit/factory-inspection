@@ -49,6 +49,8 @@ export interface PdfText {
     },
   ): void;
   wrap(text: string, size: number, maxWidth: number): string[];
+  /** Advance width of one line of regular text, in points. */
+  width(text: string, size: number): number;
   drawBox(
     page: PDFPage,
     text: string,
@@ -248,6 +250,7 @@ export async function createSourceFontText(
     regular.unitsPerEm;
   const pageFonts = new WeakMap<PDFPage, Map<string, PDFName>>();
   const renderer: PdfText = {
+    width: measure,
     drawBox(page, text, box, options) {
       let size = options.size;
       const layout = () =>

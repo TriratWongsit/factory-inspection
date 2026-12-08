@@ -182,6 +182,9 @@ describe("Angsana New PDF requirements", () => {
       wrap(text) {
         return [text];
       },
+      width(text, size) {
+        return text.length * size * 0.4;
+      },
     });
     const d = newInspection(
       reference.machine,

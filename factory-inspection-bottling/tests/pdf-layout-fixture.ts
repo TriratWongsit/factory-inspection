@@ -7,4 +7,7 @@ export const geometryTextFactory = async (): Promise<PdfText> => ({
   wrap(text) {
     return [text];
   },
+  width(text, size) {
+    return text.length * size * 0.4;
+  },
 });

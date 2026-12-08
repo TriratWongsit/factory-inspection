@@ -180,13 +180,30 @@ export function officeReportPlan(
           );
           if (role !== "acknowledger" && position?.dailyRow)
             add(columnLabel(column) + position.dailyRow, snap);
-          if (confirmed.length === 1) add(location.label, snap, true);
         } else {
           add(columnLabel(column) + location.row, snap);
         }
       }
     }
   }
+  // Daily forms: the footer line carries one signature for the whole month,
+  // shown only when every printed day was signed with the same signature.
+  if (daily && confirmed.length)
+    for (const role of outputRoles) {
+      if (
+        role === "acknowledger" &&
+        (context.monthlyAcknowledgment || context.suppressDailyAcknowledgment)
+      )
+        continue;
+      const snaps = confirmed.map((row) =>
+        signatureReceipt(row, role, context.byInspection ?? {}, row.signatureMappingId),
+      );
+      const first = snaps[0];
+      if (!first || snaps.some((s) => !s || s.versionId !== first.versionId))
+        continue;
+      for (const location of roleRows.filter((l) => l.role === role))
+        add(location.label, first, true);
+    }
   if (hours && confirmed.length) {
     const entries = confirmed.map(row => `${row.date} · รอบ ${row.tbm?.targetHours?.toLocaleString("en-US")} · ${inspectionReferences(row.tbm).join(" / ")}`);
     for (const header of mapping.monthCells) cells[header] += "     " + entries.join("  |  ");
