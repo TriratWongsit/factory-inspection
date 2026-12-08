@@ -6,6 +6,12 @@
       "runtimeExecutable": "npx",
       "runtimeArgs": ["--prefix", "factory-inspection-bottling", "vite", "factory-inspection-bottling", "--host", "127.0.0.1", "--port", "5188", "--strictPort", "--mode", "production"],
       "port": 5188
+    },
+    {
+      "name": "bottling-emulator",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--prefix", "factory-inspection-bottling", "vite", "factory-inspection-bottling", "--host", "127.0.0.1", "--port", "5189", "--strictPort", "--mode", "emulator"],
+      "port": 5189
     }
   ]
 }

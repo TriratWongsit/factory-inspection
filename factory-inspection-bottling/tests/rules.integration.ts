@@ -49,7 +49,7 @@ import {
   importTemplate,
   enrollOperator,
 } from "../src/services/repository";
-import type { TemplateVersion, UserProfile } from "../src/types";
+import type { Inspection, TemplateVersion, UserProfile } from "../src/types";
 const shared = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("../src/lib/firebase", () => ({
   database: () => shared.db,
@@ -1343,6 +1343,14 @@ describe("Firestore production authorization", () => {
       "2026-11-23",
     );
     draft.results = draft.results.map((row) => ({ ...row, value: "/" }));
+    // An OP daily form is not a technician form: a technician-only account cannot start it.
+    await assertFails(saveDraft(draft, technician, form.template));
+    technician.roles = ["operator", "technician"];
+    await env.withSecurityRulesDisabled(async (c) => {
+      await updateDoc(doc(c.firestore(), "users", technician.uid), {
+        roles: technician.roles,
+      });
+    });
     draft.revision = await saveDraft(draft, technician, form.template);
     await transition(draft, "Submitted", technician, form.template);
     const saved = await getDoc(
@@ -2958,9 +2966,36 @@ describe("database-enforced unique inspection slots and approved reinspections",
     }
     d.results = d.results.map(r => ({ ...r, value: mode === "items" && r.itemId===items[1].id ? "" : "/" }));
     d.revision = await saveDraft(d,mt,testForm);
+    // Technician forms need a measured value or observed condition for every checked item.
+    await expect(transition(d,"Submitted",mt,testForm)).rejects.toThrow("ค่าที่วัด");
+    d.results = d.results.map(r => r.value ? { ...r, reading: "12.4 A" } : r);
+    d.revision = await saveDraft(d,mt,testForm);
+    // Rules, not only the client, refuse a technician submission whose sections lack readings.
+    await env.withSecurityRulesDisabled(async c => {
+      await updateDoc(doc(c.firestore(),"inspectionSections",d.id+"_0"),{readingsComplete:false});
+    });
+    await assertFails(transition(d,"Submitted",mt,testForm));
+    await env.withSecurityRulesDisabled(async c => {
+      await updateDoc(doc(c.firestore(),"inspectionSections",d.id+"_0"),{readingsComplete:true});
+    });
     await assertSucceeds(transition(d,"Submitted",mt,testForm));
     const record = await getDoc(doc(context("op"),"inspections",d.id));
     expect(record.data()).toMatchObject({tbm:d.tbm,status:"Submitted"});
+    if (mode === "hours") {
+      // A reviewer scoped to OP forms cannot review a technician form, even if the client allows it.
+      const reviewer: UserProfile = { uid:"rev", name:"Reviewer", roles:["reviewer"], admin:false, active:true };
+      await env.withSecurityRulesDisabled(async c => {
+        await updateDoc(doc(c.firestore(),"users","rev"),{reviewAudiences:["production"]});
+      });
+      shared.db = context("rev");
+      const submitted = { ...(await getDoc(doc(context("rev"),"inspections",d.id))).data(), id: d.id } as Inspection;
+      await assertFails(transition(submitted,"Reviewed",reviewer,testForm,"",{interactive:false}));
+      await env.withSecurityRulesDisabled(async c => {
+        await updateDoc(doc(c.firestore(),"users","rev"),{reviewAudiences:["maintenance"]});
+      });
+      await assertSucceeds(transition(submitted,"Reviewed",reviewer,testForm,"",{interactive:false}));
+      shared.db = context("op");
+    }
     expect((await getDoc(doc(context("admin"),"auditLogs",d.id+"_1"))).data()?.tbm).toEqual(d.tbm);
   });
   it("claims once across two independent client devices for the same operator and resumes after refresh", async () => {

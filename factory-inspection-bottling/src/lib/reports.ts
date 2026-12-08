@@ -360,6 +360,12 @@ export async function composeMonthlyPdf(
             const item = t.items.find((i) => i.id === r.itemId);
             return [`ผิดปกติ #${item?.order}: ${item?.title}`, r.note];
           }),
+        ...d.results
+          .filter((r) => (r.reading ?? "").trim())
+          .map((r) => {
+            const item = t.items.find((i) => i.id === r.itemId);
+            return `ค่าที่วัด #${item?.order} ${item?.title}: ${r.reading}`;
+          }),
         ...(d.reason ? [`เหตุผลส่งกลับ: ${d.reason}`] : []),
       ];
       for (const text of texts.flatMap((text) =>

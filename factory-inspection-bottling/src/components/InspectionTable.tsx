@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { inspectionStatusLabel, thaiDate } from "../lib/workflow";
+import { inspectionKindLabel, inspectionStatusLabel, thaiDate } from "../lib/workflow";
 import { Badge, Empty } from "./UI";
 import type { Inspection } from "../types";
 export default function InspectionTable({ rows }: { rows: Inspection[] }) {
@@ -52,6 +52,7 @@ export default function InspectionTable({ rows }: { rows: Inspection[] }) {
                 <td>
                   <strong>{d.machineName}</strong>
                   <small>{d.assetCode}</small>
+                  <small className="inspection-kind">{inspectionKindLabel(d)}</small>
                   <div className="inspection-table-compact">
                     <small>
                       {thaiDate(d.date)} · {d.ownerName}

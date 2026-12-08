@@ -151,7 +151,11 @@ export function officeReportPlan(
         defects.push({
           order: item.order,
           title: item.title,
-          detail: row.date + " · " + result.note,
+          detail:
+            row.date +
+            " · " +
+            result.note +
+            ((result.reading ?? "").trim() ? " (ค่าที่วัด: " + result.reading + ")" : ""),
         });
     }
     for (const role of outputRoles) {

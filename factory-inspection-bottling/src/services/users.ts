@@ -66,6 +66,9 @@ export async function changeUserAccess(
       approvalStatus: target.approvalStatus || "approved",
       department: target.department?.trim() || "",
       machineIds: [...new Set(target.machineIds || [])],
+      reviewAudiences: target.roles.includes("reviewer")
+        ? [...new Set(target.reviewAudiences || [])]
+        : [],
       updatedAt: serverTimestamp(),
       updatedBy: actor.uid,
     };

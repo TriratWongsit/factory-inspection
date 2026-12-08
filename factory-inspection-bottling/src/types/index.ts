@@ -84,6 +84,7 @@ export type UserProfile = {
   approvalStatus?: "pending" | "approved" | "rejected";
   department?: string;
   machineIds?: string[];
+  reviewAudiences?: Exclude<FormAudience, "shared">[];
   updatedBy?: string;
   updatedAt?: Timestamp;
   createdAt?: Timestamp;
@@ -157,6 +158,7 @@ export type Result = {
   value: "" | "/" | "X";
   minutes?: number;
   note: string;
+  reading?: string;
 };
 export type Inspection = {
   slotId?: string;

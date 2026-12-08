@@ -264,6 +264,36 @@ export default function Users() {
               </label>
             ))}
           </fieldset>
+          {selected.roles.includes("reviewer") && (
+            <fieldset>
+              <legend>ผู้ตรวจสอบรับงานของฝ่าย</legend>
+              {(
+                [
+                  ["production", "ฝ่ายผลิต (OP)"],
+                  ["maintenance", "ฝ่ายช่าง"],
+                ] as const
+              ).map(([audience, label]) => (
+                <label className="session-choice" key={audience}>
+                  <input
+                    type="checkbox"
+                    checked={selected.reviewAudiences?.includes(audience) || false}
+                    onChange={(e) =>
+                      setSelected({
+                        ...selected,
+                        reviewAudiences: e.target.checked
+                          ? [...(selected.reviewAudiences || []), audience]
+                          : (selected.reviewAudiences || []).filter(
+                              (a) => a !== audience,
+                            ),
+                      })
+                    }
+                  />
+                  {label}
+                </label>
+              ))}
+              <p>ไม่เลือกเลย = ตรวจสอบได้ทุกฝ่าย</p>
+            </fieldset>
+          )}
           <label className="session-choice">
             <input
               type="checkbox"

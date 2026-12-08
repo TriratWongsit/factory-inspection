@@ -9,10 +9,18 @@ service cloud.firestore {
   function admin() { return signed() && activeAdmin(user()); }
   function freshGoogle() { return request.auth.token.firebase.sign_in_provider == 'google.com' && request.auth.token.auth_time is number && request.time.toMillis() / 1000 >= request.auth.token.auth_time && request.time.toMillis() / 1000 - request.auth.token.auth_time < 3600; }
   function recent() { return member() && freshGoogle(); }
-  function canStartForm(templateId) {
-   let audience = get(/databases/$(database)/documents/templateVersions/$(templateId)).data.get('audience','shared');
-   return audience == 'shared' || (audience == 'production' && 'operator' in user().roles)
-    || (audience == 'maintenance' && 'technician' in user().roles);
+  // Untagged (legacy) templates are OP forms; technicians start only maintenance or shared forms.
+  function canStartForm(d) {
+   let t = get(/databases/$(database)/documents/templateVersions/$(d.templateVersionId)).data;
+   let audience = t.get('audience','production');
+   return t.machineId == d.machineId
+    && (audience == 'shared' || (audience == 'maintenance' ? 'technician' : 'operator') in user().roles);
+  }
+  // Reviewers may be limited to production (OP) or maintenance forms; an empty scope reviews all.
+  function reviewScopeOK(p, templateId) {
+   let scope = p.get('reviewAudiences', []);
+   let audience = get(/databases/$(database)/documents/templateVersions/$(templateId)).data.get('audience','production');
+   return scope.size() == 0 || audience == 'shared' || audience in scope;
   }
   function readable(d) { return member() && (d.ownerUid == request.auth.uid || role('reviewer') || (role('acknowledger') && d.status in ['Reviewed','Acknowledged','Completed']) || admin()); }
   function tbmCount(v) { return v == null || (v is number && v >= 0 && v <= 1000000000); }
@@ -41,7 +49,7 @@ service cloud.firestore {
   }
   function itemOK(r, itemId, allowed, selected) {
    let minutes = r.get('minutes', 0);
-   return r.keys().hasOnly(['itemId','value','minutes','note']) && r.itemId == itemId
+   return r.keys().hasOnly(['itemId','value','minutes','note','reading']) && r.itemId == itemId
     && (selected == null || itemId in selected ? r.value in allowed : r.value == '' && r.note == '')
     && minutes is number && minutes >= 0 && minutes <= 1440
     && r.note is string && r.note.size() <= 2000 && (r.value != 'X' || r.note.matches('(?s).*\\S.*'));
@@ -61,12 +69,15 @@ service cloud.firestore {
    let template = get(/databases/$(database)/documents/templateVersions/$(d.templateVersionId)).data;
    let count = template.items.size();
    let p0 = part(id,0);
-   let p1 = count > 8 ? part(id,1) : { 'results': [], 'complete': true };
-   let p2 = count > 16 ? part(id,2) : { 'results': [], 'complete': true };
-   let p3 = count > 24 ? part(id,3) : { 'results': [], 'complete': true };
+   let p1 = count > 8 ? part(id,1) : { 'results': [], 'complete': true, 'readingsComplete': true };
+   let p2 = count > 16 ? part(id,2) : { 'results': [], 'complete': true, 'readingsComplete': true };
+   let p3 = count > 24 ? part(id,3) : { 'results': [], 'complete': true, 'readingsComplete': true };
    return (complete ? completeTbm(d,template) : validTbm(d,template)) && d.results is list && count > 0 && count <= 32 && d.results.size() == count
     && d.results == p0.results.concat(p1.results).concat(p2.results).concat(p3.results)
-    && (!complete || (p0.complete && p1.complete && p2.complete && p3.complete));
+    && (!complete || (p0.complete && p1.complete && p2.complete && p3.complete
+     // Technician (maintenance) forms are submitted only when every section reports its readings.
+     && (template.get('audience','production') != 'maintenance'
+      || (p0.get('readingsComplete',false) && p1.get('readingsComplete',false) && p2.get('readingsComplete',false) && p3.get('readingsComplete',false)))));
   }
   function shape(d) {
    return d.keys().hasOnly(['slotId','formFamily','inspectionType','tbm','inspectionKind','reinspectionRequestId','parentInspectionId','machineId','machineName','assetCode','templateVersionId','ownerUid','ownerName','date','status','results','revision','reason','reviewedBy','reviewedUid','acknowledgedBy','acknowledgedUid','createdAt','updatedAt','submittedAt','reviewedAt','acknowledgedAt','completedAt','signatureRefs','signatureMappingId'])
@@ -112,7 +123,7 @@ service cloud.firestore {
     (assigned(p.roles, 'operator') && o.ownerUid == request.auth.uid && o.status in ['Draft','Returned'] && d.status == 'Submitted'
      && d.diff(o).affectedKeys().hasOnly(['status','revision','updatedAt','submittedAt','signatureRefs','signatureMappingId'])
      && d.submittedAt == request.time && validResults(id,d,true) && signedFor(id,d,o,'operator'))
-    || (('reviewer' in p.roles) && o.ownerUid != request.auth.uid && o.status == 'Submitted' && (
+    || (('reviewer' in p.roles) && o.ownerUid != request.auth.uid && o.status == 'Submitted' && reviewScopeOK(p, o.templateVersionId) && (
      (d.status == 'Returned' && d.reason.matches('(?s).*\\S.*') && d.signatureRefs == {}
       && d.diff(o).affectedKeys().hasOnly(['status','revision','updatedAt','reason','signatureRefs']))
      || (d.status == 'Reviewed' && d.reviewedUid == request.auth.uid && d.reviewedBy == user().name && d.reviewedAt == request.time
@@ -184,7 +195,8 @@ service cloud.firestore {
   }
   function profileOK(d) {
    return d.keys().hasAll(['name','roles','admin','active','email','approvalStatus','department','machineIds','updatedAt','updatedBy'])
-    && d.keys().hasOnly(['name','roles','admin','active','email','approvalStatus','department','machineIds','createdAt','updatedAt','updatedBy'])
+    && d.keys().hasOnly(['name','roles','admin','active','email','approvalStatus','department','machineIds','reviewAudiences','createdAt','updatedAt','updatedBy'])
+    && d.get('reviewAudiences',[]) is list && d.get('reviewAudiences',[]).size() <= 2 && d.get('reviewAudiences',[]).hasOnly(['production','maintenance'])
     && d.name is string && d.name.size() > 0 && d.name.size() <= 200
     && d.email is string && d.email.size() <= 254 && d.department is string && d.department.size() <= 200
     && d.machineIds is list && d.machineIds.size() <= 100 && d.roles is list && d.roles.size() <= 3
@@ -413,6 +425,10 @@ service cloud.firestore {
     && t.get('periodPolicy','') == 'calendar-v1' && t.frequency in ['weekly','monthly','yearly']
     && id == calendarPeriodKey(p,t);
   }
+  function machineMatches(d) {
+   let m = get(/databases/$(database)/documents/machines/$(d.machineId)).data;
+   return m.active == true && d.machineName == m.name;
+  }
   function uniquenessReady() { return get(/databases/$(database)/documents/inspectionControl/uniqueness).data.state == 'ready'; }
   function inspectionWritesOpen() { return uniquenessReady(); }
   function normalSlotOK(id,d) {
@@ -596,16 +612,14 @@ service cloud.firestore {
   match /inspections/{id} {
    allow get: if member() && (!exists(/databases/$(database)/documents/inspections/$(id)) || readable(resource.data));
    allow list: if readable(resource.data) && request.query.limit <= 100;
-   allow create: if role('operator') && uniquenessReady() && shape(request.resource.data) && canStartForm(request.resource.data.templateVersionId) && activeForNewInspection(request.resource.data)
+   allow create: if role('operator') && uniquenessReady() && shape(request.resource.data) && canStartForm(request.resource.data) && activeForNewInspection(request.resource.data)
     && request.resource.data.ownerUid == request.auth.uid && request.resource.data.ownerName == user().name
     && request.resource.data.get('signatureRefs',{}) == {} && request.resource.data.get('signatureMappingId','') == ''
     && request.resource.data.revision == 0 && request.resource.data.status == 'Draft' && request.resource.data.reason == ''
     && request.resource.data.createdAt == request.time && request.resource.data.submittedAt == null
     && request.resource.data.reviewedAt == null && request.resource.data.acknowledgedAt == null && request.resource.data.completedAt == null
     && request.resource.data.reviewedBy == '' && request.resource.data.reviewedUid == '' && request.resource.data.acknowledgedBy == '' && request.resource.data.acknowledgedUid == ''
-    && request.resource.data.machineId == get(/databases/$(database)/documents/templateVersions/$(request.resource.data.templateVersionId)).data.machineId
-    && get(/databases/$(database)/documents/machines/$(request.resource.data.machineId)).data.active == true
-    && request.resource.data.machineName == get(/databases/$(database)/documents/machines/$(request.resource.data.machineId)).data.name
+    && machineMatches(request.resource.data)
     && request.resource.data.assetCode == request.resource.data.machineId
     && ((normalSlotOK(id,request.resource.data) && (request.resource.data.inspectionType in ['daily','tbm'] || calendarPeriodOK(id,request.resource.data))) || reinspectionOK(id,request.resource.data))
     && validResults(id,request.resource.data,false) && logged(id,request.resource.data,'');
@@ -622,7 +636,7 @@ service cloud.firestore {
     let items = get(/databases/$(database)/documents/templateVersions/$(parent.templateVersionId)).data.items;
     let offset = d.index * 8;
     let expectedSize = items.size() - offset > 8 ? 8 : items.size() - offset;
-    return d.keys().hasOnly(['inspectionId','index','results','complete','revision','updatedAt'])
+    return d.keys().hasOnly(['inspectionId','index','results','complete','readingsComplete','revision','updatedAt'])
      && d.index is int && d.index >= 0 && d.index <= 3 && d.complete is bool && d.results is list && expectedSize > 0 && d.results.size() == expectedSize
      && sectionId == d.inspectionId + '_' + string(d.index) && parent.ownerUid == request.auth.uid && parent.status in ['Draft','Returned']
      && parent.updatedAt == request.time && d.revision == parent.revision && d.updatedAt == request.time

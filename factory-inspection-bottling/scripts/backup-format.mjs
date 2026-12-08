@@ -58,6 +58,7 @@ const result = z
     value: z.enum(["", "/", "X"]),
     minutes: z.number().min(0).max(1440).optional(),
     note: z.string().max(2000),
+    reading: z.string().max(300).optional(),
   })
   .strict();
 const item = z
@@ -396,6 +397,10 @@ const schemas = {
       approvalStatus: z.enum(["pending", "approved", "rejected"]).optional(),
       department: z.string().max(200).optional(),
       machineIds: z.array(z.string()).max(100).optional(),
+      reviewAudiences: z
+        .array(z.enum(["production", "maintenance"]))
+        .max(2)
+        .optional(),
       createdAt: timestamp.optional(),
       updatedAt: timestamp.optional(),
       updatedBy: z.string().optional(),
@@ -509,6 +514,7 @@ const schemas = {
       index: z.number().int().min(0).max(3),
       results: z.array(result).min(1).max(8),
       complete: z.boolean(),
+      readingsComplete: z.boolean().optional(),
       revision: z.number().int().min(0),
       updatedAt: timestamp,
     })

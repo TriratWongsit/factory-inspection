@@ -1,4 +1,4 @@
-import type { AccountRole, TemplateVersion } from "../types";
+import type { AccountRole, TemplateVersion, UserProfile } from "../types";
 
 export type FormAudience = "production" | "maintenance" | "shared";
 export function recognizeFormSheet(sheet: string) {
@@ -33,10 +33,36 @@ export function canStartForm(
   role: AccountRole,
 ) {
   if (role !== "operator" && role !== "technician") return false;
-  if (!form.audience || form.audience === "shared") return true;
-  return (
-    form.audience === (role === "technician" ? "maintenance" : "production")
-  );
+  const audience = formAudience(form);
+  if (audience === "shared") return true;
+  return audience === (role === "technician" ? "maintenance" : "production");
+}
+
+// Templates imported before audiences existed are the OP daily forms.
+export function formAudience(form: Pick<TemplateVersion, "audience">): FormAudience {
+  return form.audience ?? "production";
+}
+
+// Inspection documents carry the template's form family, which encodes the audience.
+export function inspectionAudience(d: { formFamily?: string }): FormAudience {
+  const family = d.formFamily || "routine";
+  if (family === "shared") return "shared";
+  if (family === "maintenance" || family.startsWith("tbm")) return "maintenance";
+  return "production";
+}
+
+export function inReviewScope(
+  p: Pick<UserProfile, "reviewAudiences">,
+  d: { formFamily?: string },
+) {
+  const scope = p.reviewAudiences ?? [];
+  const audience = inspectionAudience(d);
+  return !scope.length || audience === "shared" || scope.includes(audience);
+}
+
+// Technician forms record a measured value or observed condition for every checked item.
+export function needsReading(form: Pick<TemplateVersion, "audience">) {
+  return formAudience(form) === "maintenance";
 }
 
 export function formSeriesKey(

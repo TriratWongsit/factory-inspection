@@ -1,4 +1,4 @@
-import { formSeriesKey } from "../lib/form-audience";
+import { formSeriesKey, needsReading } from "../lib/form-audience";
 import { hasWorkflowRole } from "../lib/access";
 import {
   collection,
@@ -220,6 +220,7 @@ export async function saveDraft(
     d,
     t.items.map((i) => i.id),
     false,
+    needsReading(t),
   );
   if (errors.length) throw new Error(errors.join("\n"));
   if (
@@ -276,12 +277,16 @@ export async function saveDraft(
     };
     for (let index = 0; index < Math.ceil(d.results.length / 8); index++) {
       const results = d.results.slice(index * 8, index * 8 + 8),
-        complete = results.every((r) => Boolean(r.value) || !isTbmItemSelected(d.tbm, r.itemId));
+        complete = results.every((r) => Boolean(r.value) || !isTbmItemSelected(d.tbm, r.itemId)),
+        readingsComplete = results.every(
+          (r) => !r.value || Boolean((r.reading ?? "").trim()),
+        );
       tx.set(doc(db, "inspectionSections", `${d.id}_${index}`), {
         inspectionId: d.id,
         index,
         results,
         complete,
+        readingsComplete,
         revision,
         updatedAt: serverTimestamp(),
       });
@@ -365,6 +370,8 @@ export async function transition(
     const errors = validateInspection(
       d,
       t.items.map((i) => i.id),
+      true,
+      needsReading(t),
     );
     if (errors.length) throw new Error(errors.join("\n"));
   }

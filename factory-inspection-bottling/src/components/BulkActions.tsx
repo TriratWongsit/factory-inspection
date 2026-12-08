@@ -12,7 +12,7 @@ import {
   type BulkOutcome,
   type BulkRole,
 } from "../lib/bulk-workflow";
-import { thaiDate } from "../lib/workflow";
+import { inspectionKindLabel, thaiDate } from "../lib/workflow";
 import { template, transition } from "../services/repository";
 import { defaultSignature } from "../services/signatures";
 import type { Inspection, UserProfile } from "../types";
@@ -272,6 +272,7 @@ export default function BulkActions({
                       <td>
                         <strong>{d.machineName}</strong>
                         <small>{d.assetCode}</small>
+                        <small className="inspection-kind">{inspectionKindLabel(d)}</small>
                         <small className="review-mobile-meta">
                           {thaiDate(d.date)} · {d.ownerName}
                         </small>
@@ -382,7 +383,7 @@ export default function BulkActions({
                       onChange={() => toggle(d.id)}
                     />{" "}
                     <strong>{d.machineName}</strong> · {d.assetCode} ·{" "}
-                    {thaiDate(d.date)}
+                    {thaiDate(d.date)} · {inspectionKindLabel(d)}
                   </label>
                   <p>
                     ผู้ตรวจ: {d.ownerName}{" "}

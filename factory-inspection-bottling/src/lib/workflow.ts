@@ -1,4 +1,5 @@
 import { hasWorkflowRole } from "./access";
+import { inReviewScope, inspectionAudience } from "./form-audience";
 import type {
   Inspection,
   InspectionFrequency,
@@ -33,6 +34,21 @@ export const roleLabels: Record<Role, string> = {
   reviewer: "ผู้ตรวจสอบ",
   acknowledger: "ผู้รับทราบ",
 };
+// Short tag so OP and technician documents can be told apart in queues.
+export function inspectionKindLabel(
+  d: Pick<Inspection, "formFamily" | "inspectionType">,
+) {
+  const audience = inspectionAudience(d);
+  const who =
+    audience === "maintenance" ? "ช่าง" : audience === "shared" ? "OP+ช่าง" : "OP";
+  const tbm = /^tbm-(\d+)$/.exec(d.formFamily || "");
+  const period = tbm
+    ? `TBM ${tbm[1]} ชม.`
+    : d.inspectionType
+      ? frequencyLabels[d.inspectionType]
+      : "รายวัน";
+  return `${who} · ${period}`;
+}
 export function canTransition(
   d: Inspection,
   to: Status,
@@ -50,7 +66,8 @@ export function canTransition(
     p.roles.includes("reviewer") &&
     d.ownerUid !== p.uid &&
     d.status === "Submitted" &&
-    ["Reviewed", "Returned"].includes(to)
+    ["Reviewed", "Returned"].includes(to) &&
+    inReviewScope(p, d)
   )
     return true;
   return (
@@ -67,6 +84,7 @@ export function validateInspection(
   d: Pick<Inspection, "date" | "results" | "tbm">,
   itemIds: string[],
   complete = true,
+  requireReading = false,
 ): string[] {
   const errors: string[] = [];
   if (
@@ -94,8 +112,25 @@ export function validateInspection(
       errors.push(`รายการ ${i + 1}: กรุณาระบุรายละเอียดความผิดปกติ`);
     if (r.note.length > 2000)
       errors.push(`รายการ ${i + 1}: หมายเหตุยาวเกิน 2,000 ตัวอักษร`);
+    const reading = r.reading ?? "";
+    if (reading.length > 300)
+      errors.push(`รายการ ${i + 1}: ค่าที่วัดยาวเกิน 300 ตัวอักษร`);
+    if (complete && requireReading && selected && r.value && !reading.trim())
+      errors.push(`รายการ ${i + 1}: กรุณาบันทึกค่าที่วัด / สภาพที่ตรวจพบ`);
   });
   return errors;
+}
+export function isResultIncomplete(
+  r: Inspection["results"][number],
+  tbm: Inspection["tbm"],
+  requireReading: boolean,
+) {
+  if (!isTbmItemSelected(tbm, r.itemId)) return false;
+  return (
+    !r.value ||
+    (r.value === "X" && !r.note.trim()) ||
+    (requireReading && !(r.reading ?? "").trim())
+  );
 }
 export function isTbmItemSelected(tbm: Inspection["tbm"], itemId: string) {
   return !tbm || tbm.mode === "hours" || tbm.selected.includes(itemId);

@@ -1,4 +1,5 @@
-import { frequencyLabels, isTbmItemSelected } from "../lib/workflow";
+import { frequencyLabels, isResultIncomplete, isTbmItemSelected } from "../lib/workflow";
+import { needsReading } from "../lib/form-audience";
 import { hasWorkflowRole } from "../lib/access";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useBlocker, useParams } from "react-router-dom";
@@ -145,12 +146,13 @@ function InspectionDocument() {
         </Link>
       </>
     );
-  const firstIncomplete = d.results.findIndex(
-    (r) => isTbmItemSelected(d.tbm, r.itemId) && (!r.value || (r.value === "X" && !r.note.trim())),
+  const requireReading = needsReading(t);
+  const firstIncomplete = d.results.findIndex((r) =>
+    isResultIncomplete(r, d.tbm, requireReading),
   );
   const selectedCount = d.results.filter(r => isTbmItemSelected(d.tbm, r.itemId)).length;
   const completed = d.results.filter(
-      (r) => r.value && (r.value !== "X" || r.note.trim()),
+      (r) => r.value && !isResultIncomplete(r, d.tbm, requireReading),
     ).length,
     groups = [...new Set(t.items.map((i) => i.group))];
   const change = (
@@ -181,6 +183,8 @@ function InspectionDocument() {
       const e = validateInspection(
         d,
         t.items.map((i) => i.id),
+        true,
+        requireReading,
       );
       if (e.length) {
         setError(e.join("\n"));
@@ -301,7 +305,7 @@ function InspectionDocument() {
           <div className="validation-links">
             {d.results.map(
               (r, i) =>
-                isTbmItemSelected(d.tbm, r.itemId) && (!r.value || (r.value === "X" && !r.note.trim())) && (
+                isResultIncomplete(r, d.tbm, requireReading) && (
                   <a
                     key={r.itemId}
                     href={`#check-item-${i}`}
@@ -496,6 +500,25 @@ function InspectionDocument() {
                         <b aria-hidden="true">X</b> ผิดปกติ
                       </button>
                     </div>
+                    {requireReading && (
+                      <label className="reading-field">
+                        ค่าที่วัด / สภาพที่ตรวจพบ *
+                        <input
+                          id={`reading-${i}`}
+                          required
+                          aria-invalid={!(d.results[i].reading ?? "").trim()}
+                          aria-describedby={`reading-help-${i}`}
+                          maxLength={300}
+                          value={d.results[i].reading ?? ""}
+                          placeholder="เช่น 380 V · 12.5 A · 2.1 mm/s · 45 °C"
+                          disabled={!editable || busy}
+                          onChange={(e) => change(i, { reading: e.target.value })}
+                        />
+                        <span id={`reading-help-${i}`}>
+                          บันทึกค่าที่วัดได้หรือสภาพที่พบทุกข้อ ตามที่แบบฟอร์มช่างกำหนด
+                        </span>
+                      </label>
+                    )}
                     {d.results[i].value === "X" && (
                       <label className="defect-field">
                         รายละเอียดความผิดปกติ *
