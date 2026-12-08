@@ -1,0 +1,34 @@
+# --- secrets ---
+.env*
+!.env.example
+credentials/
+*service-account*.json
+
+# --- dependencies / build ---
+node_modules
+dist/
+.firebase/
+*.tsbuildinfo
+*-debug.log
+*.log
+
+# --- OS ---
+.DS_Store
+
+# --- factory data (not for git) ---
+backups/
+*.zip
+/MA-02/
+/OSP-FM-MA-07 ปี 68/
+/output/
+/mockups/
+/.factorycheck-deck-build/
+factory-inspection-bottling/source-forms/
+**/docs/qa/
+
+# --- scratch ---
+**/tmp/
+factory-inspection/output/
+factory-inspection/work/*
+!factory-inspection/work/live-ui-base/
+factory-inspection/work/live-ui-base/dist/

@@ -1,0 +1,42 @@
+{
+  "checkedAt": "2026-11-04T14:50:15.324Z",
+  "project": "machine-inspection-e3ab5",
+  "webAndRulesDeployed": true,
+  "publishedAssetVerified": true,
+  "manualVerified": true,
+  "entry": "/assets/index-wZZff6oP.js",
+  "workerBundleVersion": 3,
+  "cloudWorkerVersion": 1,
+  "workerBundleSHA256": "2a1236b0e9d235d7453ac38d21d1a0d2e24ff1247554c4c8b523fb9d3d376936",
+  "manifestSHA256": "306cffc562372397552c3de0287515f871d30b0df0df5e71bc0a951b552e9a35",
+  "rulesSHA256": "c807f46fc71a32bd44516ba916a2bb07218ea50c554e55c4c935f9662dfb4881",
+  "tests": {
+    "unit": 74,
+    "firestoreEmulator": 38,
+    "lint": "passed",
+    "productionBuild": "passed"
+  },
+  "authReadAndDisplayCache": {
+    "checkedAt": "2026-11-04T14:38:54.508Z",
+    "project": "machine-inspection-e3ab5",
+    "apply": true,
+    "profiles": 5,
+    "verifiedGoogle": 5,
+    "unavailable": 0,
+    "cacheUpdated": 5,
+    "authApiReadVerified": true,
+    "sentEmails": 0,
+    "assignmentQueryVerified": true,
+    "cloudWorkerVersion": 1,
+    "workflowEnabled": false
+  },
+  "liveWorkflowEmailsTested": false,
+  "workflowEnabled": false,
+  "pending": [
+    "Update existing Apps Script Code.gs and manifest to v3",
+    "Owner must authorize added identitytoolkit scope once",
+    "Run notificationTick and verify authLookupReady",
+    "Confirm real UID/Machine assignments and test the scoped workflow before enabling"
+  ],
+  "browserLimitation": "Browser tools report disabled; no repeated settings toggle requested"
+}

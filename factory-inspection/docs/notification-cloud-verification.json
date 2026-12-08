@@ -1,0 +1,17 @@
+{
+  "project": "machine-inspection-e3ab5",
+  "eventId": "test__9DmRYwaHBBeQSLJ9pPF1031ihXZ2__6b31a033-07c0-45c8-9925-03a62079e472",
+  "status": "Sent",
+  "attempts": 1,
+  "sentAt": "2026-11-04T07:04:21.133Z",
+  "uncertain": false,
+  "sender": "machine.inspection.notify@gmail.com",
+  "recipientEmails": [
+    "pawaris2020@gmail.com"
+  ],
+  "heartbeatAt": "2026-11-04T07:09:16.598Z",
+  "lastError": "",
+  "workflowEnabled": false,
+  "adminVerified": true,
+  "adminWorkflowRoles": []
+}

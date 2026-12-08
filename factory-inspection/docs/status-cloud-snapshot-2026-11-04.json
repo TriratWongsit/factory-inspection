@@ -1,0 +1,18 @@
+{
+  "checkedAt": "2026-11-04T07:25:49.805Z",
+  "project": "machine-inspection-e3ab5",
+  "databaseLocation": "asia-southeast1",
+  "workflowEnabled": false,
+  "expectedSender": "machine.inspection.notify@gmail.com",
+  "testRecipient": "pawaris2020@gmail.com",
+  "heartbeatAt": "2026-11-04T07:24:15.265Z",
+  "lastError": "",
+  "lastSuccessfulTestAt": "2026-11-04T07:04:21.412Z",
+  "collectionPresence": {
+    "machines": true,
+    "templateVersions": true,
+    "inspections": true,
+    "notificationRoutes": false,
+    "notificationRecipients": false
+  }
+}

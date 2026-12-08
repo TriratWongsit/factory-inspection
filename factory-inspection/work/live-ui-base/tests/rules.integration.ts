@@ -1,0 +1,2615 @@
+import { captureLayout } from "../src/lib/source-layout";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+  type RulesTestEnvironment,
+} from "@firebase/rules-unit-testing";
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+  writeBatch,
+} from "firebase/firestore";
+import fs from "node:fs";
+import vm from "node:vm";
+import { execFileSync } from "node:child_process";
+import {
+  newInspection,
+  saveDraft,
+  transition,
+  importTemplate,
+  enrollOperator,
+} from "../src/services/repository";
+import type { TemplateVersion, UserProfile } from "../src/types";
+const shared = vi.hoisted(() => ({ db: null as unknown }));
+vi.mock("../src/lib/firebase", () => ({
+  database: () => shared.db,
+  verifySignature: async () => {},
+}));
+import {
+  inspectionSlot,
+  requestReinspection,
+  decideReinspection,
+  startReinspection,
+} from "../src/services/inspection-slots";
+import { changeUserAccess } from "../src/services/users";
+import { buildPrintProfile } from "../src/lib/print-profile";
+import {
+  readWorkbook,
+  parseSheet,
+  defaultMapping,
+  detectMetadata,
+} from "../src/lib/excel";
+import {
+  migratePrintProfile,
+  saveDraftPrintProfile,
+  forkPrintVersion,
+} from "../src/services/print-profiles";
+import { templateIdentity } from "../src/lib/identity";
+import crypto from "node:crypto";
+import {
+  collectionNames,
+  validateBackup,
+  serializeValue,
+} from "../scripts/backup-format.mjs";
+import { Timestamp } from "firebase/firestore";
+import { exportExcel } from "../src/lib/reports";
+import { reportSignatures } from "../src/services/signatures";
+import reference from "../src/data/reference.json";
+import { signatureFixture } from "./signature-fixture";
+import { originalFixture } from "./original-form-fixture";
+import { originalTemplateBytes } from "../src/services/template-archives";
+import { referenceSignatureMapping } from "../src/lib/signature-mapping";
+import {
+  saveDefaultSignature,
+  defaultSignature,
+  inspectionSignatures,
+} from "../src/services/signatures";
+let env: RulesTestEnvironment;
+const recent = {
+  auth_time: Math.floor(Date.now() / 1000),
+  firebase: { sign_in_provider: "google.com" as const },
+};
+const context = (uid: string, stale = false) =>
+  env
+    .authenticatedContext(uid, {
+      ...recent,
+      ...(stale ? { auth_time: 1 } : {}),
+    })
+    .firestore();
+const t = reference.template,
+  { id: tid, ...templateData } = t;
+void templateData;
+const slotKey = `${t.machineId}__routine__${t.frequency}__2026-11-03`;
+const id = `normal__${slotKey}`;
+const results = t.items.map((i) => ({
+  itemId: i.id,
+  value: "/",
+  minutes: i.minutes,
+  note: "",
+}));
+const base = {
+  slotId: slotKey,
+  formFamily: "routine",
+  inspectionType: t.frequency,
+  inspectionKind: "normal",
+  reinspectionRequestId: "",
+  parentInspectionId: "",
+  machineId: t.machineId,
+  machineName: reference.machine.name,
+  assetCode: t.machineId,
+  templateVersionId: tid,
+  ownerUid: "op",
+  ownerName: "Operator",
+  date: "2026-11-03",
+  status: "Draft",
+  results,
+  revision: 0,
+  reason: "",
+  reviewedBy: "",
+  reviewedUid: "",
+  acknowledgedBy: "",
+  acknowledgedUid: "",
+  createdAt: serverTimestamp(),
+  updatedAt: serverTimestamp(),
+  submittedAt: null,
+  reviewedAt: null,
+  acknowledgedAt: null,
+  completedAt: null,
+};
+async function commit(
+  uid: string,
+  revision: number,
+  from: string,
+  to: string,
+  patch: Record<string, unknown> = {},
+  stale = false,
+) {
+  const db = context(uid, stale),
+    batch = writeBatch(db),
+    name =
+      { op: "Operator", rev: "Reviewer", ack: "Acknowledger", other: "Other" }[
+        uid
+      ] ?? uid;
+  const signingRole =
+    to === "Submitted"
+      ? "operator"
+      : to === "Reviewed"
+        ? "reviewer"
+        : to === "Acknowledged"
+          ? "acknowledger"
+          : null;
+  let signatureId: string | null = null,
+    signatureVersion: number | null = null;
+  if (signingRole) {
+    const prior = await getDoc(doc(db, "inspections", id)),
+      versionId = `${uid}__${signingRole}__1`,
+      v = (await getDoc(doc(db, "signatureVersions", versionId))).data()!;
+    signatureId = `${id}_${revision}_${signingRole}`;
+    signatureVersion = 1;
+    patch = {
+      ...patch,
+      signatureRefs: {
+        ...(prior.data()?.signatureRefs ?? {}),
+        [signingRole]: signatureId,
+      },
+      signatureMappingId: tid,
+    };
+    batch.set(doc(db, "inspectionSignatures", signatureId), {
+      inspectionId: id,
+      userId: uid,
+      role: signingRole,
+      displayName: name,
+      signatureVersion: 1,
+      versionId,
+      signatureImage: v.signatureImage,
+      width: v.width,
+      height: v.height,
+      mappingId: tid,
+      revision,
+      signedAt: serverTimestamp(),
+    });
+  }
+  if (to === "Returned") patch = { ...patch, signatureRefs: {} };
+  const data = {
+    ...base,
+    ...patch,
+    status: to,
+    revision,
+    updatedAt: serverTimestamp(),
+  };
+  if (["Draft", "Returned"].includes(to) && uid === "op") {
+    const all = (patch.results ?? results) as typeof results;
+    for (let index = 0; index < Math.ceil(all.length / 8); index++) {
+      const rs = all.slice(index * 8, index * 8 + 8);
+      batch.set(doc(db, "inspectionSections", `${id}_${index}`), {
+        inspectionId: id,
+        index,
+        results: rs,
+        complete: rs.every((r) => Boolean(r.value) && r.minutes > 0),
+        revision,
+        updatedAt: serverTimestamp(),
+      });
+    }
+  }
+  if (revision === 0) {
+    batch.set(doc(db, "inspectionSlots", slotKey), {
+      machineId: t.machineId,
+      formFamily: "routine",
+      frequency: t.frequency,
+      date: base.date,
+      inspectionId: id,
+      status: to,
+      revision,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    batch.set(doc(db, "inspections", id), data);
+  } else
+    batch.update(doc(db, "inspections", id), {
+      ...patch,
+      status: to,
+      revision,
+      updatedAt: serverTimestamp(),
+    });
+  if (revision > 0)
+    batch.update(doc(db, "inspectionSlots", slotKey), {
+      status: to,
+      revision,
+      updatedAt: serverTimestamp(),
+    });
+  batch.set(doc(db, "auditLogs", `${id}_${revision}`), {
+    inspectionId: id,
+    revision,
+    from,
+    to,
+    actorUid: uid,
+    actorName: name,
+    reason: patch.reason ?? "",
+    results: patch.results ?? results,
+    at: serverTimestamp(),
+    signatureId,
+    signatureRole: signingRole,
+    signatureVersion,
+  });
+  return batch.commit();
+}
+beforeAll(async () => {
+  env = await initializeTestEnvironment({
+    projectId: "demo-factory-inspection",
+    firestore: {
+      rules: fs.readFileSync("firestore.rules", "utf8"),
+      host: "127.0.0.1",
+      port: 8080,
+    },
+  });
+}, 30000);
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async (c) => {
+    const db = c.firestore();
+    await setDoc(doc(db, "inspectionControl", "uniqueness"), {
+      state: "ready",
+    });
+    for (const [uid, roles, admin, name] of [
+      ["op", ["operator"], false, "Operator"],
+      ["rev", ["reviewer"], false, "Reviewer"],
+      ["ack", ["acknowledger"], false, "Acknowledger"],
+      ["other", ["operator"], false, "Other"],
+      ["admin", [], true, "Admin"],
+    ] as const)
+      await setDoc(doc(db, "users", uid), { roles, admin, name, active: true });
+    await setDoc(doc(db, "accessControl", "admins"), {
+      count: 1,
+      targetUid: "admin",
+      auditId: "bootstrap",
+      updatedBy: "worker",
+      updatedAt: serverTimestamp(),
+    });
+    const { id: mid, ...machine } = reference.machine;
+    await setDoc(doc(db, "machines", mid), {
+      ...machine,
+      updatedAt: serverTimestamp(),
+    });
+  });
+  await env.withSecurityRulesDisabled(async (c) => {
+    const { id: ignored, ...data } = t;
+    void ignored;
+    await setDoc(doc(c.firestore(), "templateVersions", tid), {
+      ...data,
+      createdAt: serverTimestamp(),
+    });
+  });
+  await env.withSecurityRulesDisabled(async (c) => {
+    const db = c.firestore(),
+      { id: mapId, ...mapping } = referenceSignatureMapping(
+        t as TemplateVersion,
+      );
+    await setDoc(doc(db, "signatureMappings", mapId), {
+      ...mapping,
+      createdAt: serverTimestamp(),
+    });
+    for (const [uid, role, name] of [
+      ["op", "operator", "Operator"],
+      ["rev", "reviewer", "Reviewer"],
+      ["ack", "acknowledger", "Acknowledger"],
+      ["other", "operator", "Other"],
+    ] as const) {
+      const versionId = `${uid}__${role}__1`;
+      await setDoc(doc(db, "signatureVersions", versionId), {
+        ...signatureFixture(
+          role === "reviewer" ? 1 : role === "acknowledger" ? 2 : 0,
+        ),
+        userId: uid,
+        role,
+        displayName: name,
+        signatureVersion: 1,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      await setDoc(doc(db, "signatureDefaults", `${uid}__${role}`), {
+        userId: uid,
+        role,
+        displayName: name,
+        signatureVersion: 1,
+        versionId,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+  });
+});
+afterAll(async () => {
+  await env?.cleanup();
+});
+describe("Firestore production authorization", () => {
+  const registration = {
+    name: "New operator",
+    roles: [],
+    admin: false,
+    active: false,
+    approvalStatus: "pending",
+    department: "",
+    machineIds: [],
+  };
+  const newGoogle = (uid: string) =>
+    env
+      .authenticatedContext(uid, {
+        ...recent,
+        email: `${uid}@example.com`,
+        email_verified: true,
+      })
+      .firestore();
+
+  it("registers Google users as pending without access and preserves the registration on refresh", async () => {
+    const db = newGoogle("new-google");
+    shared.db = db;
+    await assertFails(getDoc(doc(db, "machines", t.machineId)));
+    expect(
+      await enrollOperator(
+        "new-google",
+        "New operator",
+        "new-google@example.com",
+      ),
+    ).toMatchObject({ ...registration, uid: "new-google" });
+    await assertFails(getDoc(doc(db, "machines", t.machineId)));
+    expect(
+      await enrollOperator(
+        "new-google",
+        "Changed name",
+        "new-google@example.com",
+      ),
+    ).toMatchObject({ ...registration, uid: "new-google" });
+    await assertFails(
+      updateDoc(doc(db, "users", "new-google"), {
+        active: true,
+        roles: ["operator"],
+        approvalStatus: "approved",
+      }),
+    );
+  });
+  it("rejects privileged, forged and unverified self-registration", async () => {
+    const db = newGoogle("signup-attempt");
+    for (const patch of [
+      { admin: true },
+      { roles: ["reviewer"] },
+      { roles: ["acknowledger"] },
+      { roles: ["operator", "reviewer"] },
+      { extra: "injected" },
+      { active: false },
+    ])
+      await assertFails(
+        setDoc(doc(db, "users", "signup-attempt"), {
+          ...registration,
+          ...patch,
+        }),
+      );
+    await assertFails(setDoc(doc(db, "users", "someone-else"), registration));
+    await assertFails(
+      setDoc(
+        doc(env.unauthenticatedContext().firestore(), "users", "unsigned"),
+        registration,
+      ),
+    );
+    await assertFails(
+      setDoc(
+        doc(
+          env
+            .authenticatedContext("unverified", {
+              ...recent,
+              email_verified: false,
+            })
+            .firestore(),
+          "users",
+          "unverified",
+        ),
+        registration,
+      ),
+    );
+    await assertFails(
+      setDoc(
+        doc(
+          env
+            .authenticatedContext("anonymous", {
+              email_verified: true,
+              firebase: { sign_in_provider: "anonymous" },
+            })
+            .firestore(),
+          "users",
+          "anonymous",
+        ),
+        registration,
+      ),
+    );
+  });
+
+  it("preserves existing administrator permissions and disabled accounts during enrollment", async () => {
+    shared.db = context("admin");
+    expect(await enrollOperator("admin", "Replacement")).toMatchObject({
+      name: "Admin",
+      admin: true,
+      roles: [],
+    });
+    await env.withSecurityRulesDisabled(async (c) =>
+      setDoc(doc(c.firestore(), "users", "disabled-google"), {
+        ...registration,
+        active: false,
+      }),
+    );
+    const db = newGoogle("disabled-google");
+    shared.db = db;
+    expect(await enrollOperator("disabled-google", "New name")).toMatchObject({
+      active: false,
+    });
+    await assertFails(
+      setDoc(doc(db, "users", "disabled-google"), registration),
+    );
+    await assertFails(getDoc(doc(db, "machines", t.machineId)));
+  });
+  it("allows admin approvals and role edits only with atomic access audit and counter", async () => {
+    shared.db = newGoogle("pending-employee");
+    await enrollOperator(
+      "pending-employee",
+      "Employee",
+      "pending-employee@example.com",
+    );
+    shared.db = context("admin");
+    const actor: UserProfile = {
+      uid: "admin",
+      name: "Admin",
+      roles: [],
+      active: true,
+      admin: true,
+    };
+    const target: UserProfile = {
+      uid: "pending-employee",
+      name: "Employee",
+      email: "pending-employee@example.com",
+      roles: ["operator", "reviewer"],
+      admin: false,
+      active: true,
+      approvalStatus: "approved",
+      department: "Packing",
+      machineIds: [t.machineId],
+    };
+    await changeUserAccess(actor, target);
+    expect(
+      (await getDoc(doc(context("admin"), "users", target.uid))).data(),
+    ).toMatchObject({ roles: ["operator", "reviewer"], active: true });
+    expect(
+      (
+        await getDocs(
+          query(collection(context("admin"), "userAccessLogs"), limit(100)),
+        )
+      ).size,
+    ).toBe(1);
+    await assertFails(
+      updateDoc(doc(context("admin"), "users", target.uid), {
+        roles: ["acknowledger"],
+      }),
+    );
+    await changeUserAccess(actor, { ...target, active: false });
+    await assertFails(
+      getDoc(doc(context(target.uid), "machines", t.machineId)),
+    );
+    await assertFails(
+      updateDoc(doc(context("admin", true), "users", target.uid), {
+        active: true,
+      }),
+    );
+  });
+  it("prevents last-admin removal including forged count and parallel demotion", async () => {
+    const actor: UserProfile = {
+      uid: "admin",
+      name: "Admin",
+      roles: [],
+      active: true,
+      admin: true,
+    };
+    shared.db = context("admin");
+    await expect(
+      changeUserAccess(actor, { ...actor, admin: false }),
+    ).rejects.toThrow("คนสุดท้าย");
+    await assertFails(
+      updateDoc(doc(context("admin"), "accessControl", "admins"), {
+        count: 99,
+      }),
+    );
+    shared.db = context("admin");
+    await changeUserAccess(actor, {
+      uid: "other",
+      name: "Other",
+      roles: [],
+      admin: true,
+      active: true,
+      approvalStatus: "approved",
+    });
+    // A valid transaction can remove one of two admins, but never the remaining one.
+    await changeUserAccess(actor, { ...actor, admin: false });
+    shared.db = context("other");
+    await expect(
+      changeUserAccess(
+        { uid: "other", name: "Other", roles: [], admin: true, active: true },
+        { uid: "other", name: "Other", roles: [], admin: false, active: true },
+      ),
+    ).rejects.toThrow("คนสุดท้าย");
+    expect(
+      (await getDoc(doc(context("other"), "accessControl", "admins"))).data()
+        ?.count,
+    ).toBe(1);
+  });
+  it("registers the first private signature with real service transactions for all three roles", async () => {
+    for (const role of ["operator", "reviewer", "acknowledger"] as const) {
+      const uid = `fresh-${role}`;
+      await env.withSecurityRulesDisabled(async (c) => {
+        await setDoc(doc(c.firestore(), "users", uid), {
+          name: uid,
+          roles: [role],
+          active: true,
+          admin: false,
+        });
+      });
+      shared.db = context(uid);
+      const profile: UserProfile = {
+        uid,
+        name: uid,
+        roles: [role],
+        active: true,
+        admin: false,
+      };
+      expect(await defaultSignature(uid, role)).toBeNull();
+      await saveDefaultSignature(profile, role, signatureFixture());
+      const loaded = await defaultSignature(uid, role);
+      expect(loaded?.signatureVersion).toBe(1);
+      expect(loaded?.signatureImage).toBe(signatureFixture().signatureImage);
+      expect(loaded?.userId).toBe(uid);
+    }
+  });
+  it("rejects unauthenticated access and role self-escalation", async () => {
+    await assertFails(
+      getDoc(
+        doc(env.unauthenticatedContext().firestore(), "machines", t.machineId),
+      ),
+    );
+    await assertFails(
+      updateDoc(doc(context("op"), "users", "op"), {
+        admin: true,
+        roles: ["reviewer"],
+      }),
+    );
+  });
+  it("enforces the two-hour boundary for signing but not ordinary draft writes", async () => {
+    await commit("op", 0, "", "Draft");
+    const uid = "op",
+      staleDb = env
+        .authenticatedContext(uid, {
+          ...recent,
+          auth_time: Math.floor(Date.now() / 1000) - 7201,
+        })
+        .firestore();
+    shared.db = staleDb;
+    const draft = (await getDoc(doc(staleDb, "inspections", id))).data()!;
+    await saveDraft(
+      { ...draft, id } as unknown as import("../src/types").Inspection,
+      {
+        uid,
+        name: "Operator",
+        roles: ["operator"],
+        admin: false,
+        active: true,
+      },
+      t as TemplateVersion,
+    );
+    const img = signatureFixture();
+    await assertFails(
+      saveDefaultSignature(
+        {
+          uid,
+          name: "Operator",
+          roles: ["operator"],
+          admin: false,
+          active: true,
+        },
+        "operator",
+        img,
+      ),
+    );
+    const recentDb = env
+      .authenticatedContext(uid, {
+        ...recent,
+        auth_time: Math.floor(Date.now() / 1000) - 7180,
+      })
+      .firestore();
+    shared.db = recentDb;
+    await saveDefaultSignature(
+      {
+        uid,
+        name: "Operator",
+        roles: ["operator"],
+        admin: false,
+        active: true,
+      },
+      "operator",
+      img,
+    );
+    shared.db = env
+      .authenticatedContext(uid, {
+        ...recent,
+        auth_time: Math.floor(Date.now() / 1000) - 3600,
+      })
+      .firestore();
+    const saved = (
+      await getDoc(
+        doc(shared.db as ReturnType<typeof context>, "inspections", id),
+      )
+    ).data()!;
+    await transition(
+      { ...saved, id } as unknown as import("../src/types").Inspection,
+      "Submitted",
+      {
+        uid,
+        name: "Operator",
+        roles: ["operator"],
+        admin: false,
+        active: true,
+      },
+      t as TemplateVersion,
+    );
+    expect(
+      (
+        await getDoc(
+          doc(shared.db as ReturnType<typeof context>, "auditLogs", `${id}_2`),
+        )
+      ).data(),
+    ).toMatchObject({
+      to: "Submitted",
+      signatureRole: "operator",
+      signatureVersion: 2,
+    });
+  });
+  it("creates a real 16-result draft only with matching audit", async () => {
+    await assertSucceeds(commit("op", 0, "", "Draft"));
+    await assertSucceeds(getDoc(doc(context("op"), "inspections", id)));
+  });
+  it("rejects missing audit, spoofed owner, and forged signatures", async () => {
+    await assertFails(setDoc(doc(context("op"), "inspections", id), base));
+    await assertFails(commit("other", 0, "", "Draft"));
+    await assertFails(commit("op", 0, "", "Draft", { reviewedBy: "Forged" }));
+  });
+  it("rejects result ID tampering and missing abnormal note", async () => {
+    await assertFails(
+      commit("op", 0, "", "Draft", {
+        results: results.map((r, i) =>
+          i === 15 ? { ...r, itemId: "fake" } : r,
+        ),
+      }),
+    );
+    await assertFails(
+      commit("op", 0, "", "Draft", {
+        results: results.map((r, i) =>
+          i === 0 ? { ...r, value: "X", note: "" } : r,
+        ),
+      }),
+    );
+  });
+  it("blocks submission of incomplete draft and stale authentication", async () => {
+    const partial = results.map((r, i) =>
+      i === 0 ? { ...r, value: "", minutes: 0 } : r,
+    );
+    await assertSucceeds(commit("op", 0, "", "Draft", { results: partial }));
+    await assertFails(
+      commit("op", 1, "Draft", "Submitted", {
+        results: partial,
+        submittedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      commit(
+        "op",
+        1,
+        "Draft",
+        "Submitted",
+        { submittedAt: serverTimestamp() },
+        true,
+      ),
+    );
+  });
+  it("enforces full Draft → Submitted → Reviewed → Acknowledged → Completed workflow", async () => {
+    await assertSucceeds(commit("op", 0, "", "Draft"));
+    await assertSucceeds(
+      commit("op", 1, "Draft", "Submitted", { submittedAt: serverTimestamp() }),
+    );
+    await assertFails(
+      updateDoc(doc(context("op"), "inspections", id), { results: [] }),
+    );
+    await assertSucceeds(
+      commit("rev", 2, "Submitted", "Reviewed", {
+        reviewedBy: "Reviewer",
+        reviewedUid: "rev",
+        reviewedAt: serverTimestamp(),
+      }),
+    );
+    await assertSucceeds(
+      commit("ack", 3, "Reviewed", "Acknowledged", {
+        acknowledgedBy: "Acknowledger",
+        acknowledgedUid: "ack",
+        acknowledgedAt: serverTimestamp(),
+      }),
+    );
+    await assertSucceeds(
+      commit("ack", 4, "Acknowledged", "Completed", {
+        completedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      commit("ack", 4, "Acknowledged", "Completed", {
+        completedAt: serverTimestamp(),
+      }),
+    );
+  });
+  it("supports return, editable returned draft, and resubmission", async () => {
+    await commit("op", 0, "", "Draft");
+    await commit("op", 1, "Draft", "Submitted", {
+      submittedAt: serverTimestamp(),
+    });
+    await assertFails(commit("rev", 2, "Submitted", "Returned"));
+    await assertSucceeds(
+      commit("rev", 2, "Submitted", "Returned", { reason: "Please correct" }),
+    );
+    await assertSucceeds(
+      commit("op", 3, "Returned", "Returned", {
+        reason: "Please correct",
+        results,
+      }),
+    );
+    await assertSucceeds(
+      commit("op", 4, "Returned", "Submitted", {
+        reason: "Please correct",
+        submittedAt: serverTimestamp(),
+      }),
+    );
+  });
+  it("prevents another operator reading the document and permits filtered history", async () => {
+    await commit("op", 0, "", "Draft");
+    await assertFails(getDoc(doc(context("other"), "inspections", id)));
+    await assertFails(
+      getDocs(query(collection(context("op"), "inspections"), limit(50))),
+    );
+    await assertSucceeds(
+      getDocs(
+        query(
+          collection(context("op"), "inspections"),
+          where("ownerUid", "==", "op"),
+          limit(50),
+        ),
+      ),
+    );
+    await assertFails(getDoc(doc(context("ack"), "inspections", id)));
+  });
+  it("keeps audit logs and template versions immutable", async () => {
+    await commit("op", 0, "", "Draft");
+    await assertFails(
+      updateDoc(doc(context("op"), "auditLogs", `${id}_0`), {
+        actorName: "fake",
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(context("admin"), "templateVersions", tid), {
+        company: "fake",
+      }),
+    );
+  });
+  it("rejects revision conflicts and unauthorized master data changes", async () => {
+    await commit("op", 0, "", "Draft");
+    await assertFails(commit("op", 0, "", "Draft"));
+    await assertFails(
+      updateDoc(doc(context("op"), "machines", t.machineId), {
+        name: "fake",
+        updatedAt: serverTimestamp(),
+      }),
+    );
+  });
+  it("runs actual repository save, transition and revision-conflict operations", async () => {
+    shared.db = context("op");
+    const p: UserProfile = {
+      uid: "op",
+      name: "Operator",
+      roles: ["operator"],
+      admin: false,
+      active: true,
+    };
+    const draft = newInspection(
+      reference.machine,
+      t as TemplateVersion,
+      p,
+      "2026-11-03",
+    );
+    draft.results = results.map((r) => ({ ...r, value: "/" as const }));
+    const rev = await saveDraft(draft, p, t as TemplateVersion);
+    expect(rev).toBe(0);
+    await expect(saveDraft(draft, p, t as TemplateVersion)).rejects.toThrow(
+      "อุปกรณ์อื่น",
+    );
+    draft.revision = rev;
+    expect(await transition(draft, "Submitted", p, t as TemplateVersion)).toBe(
+      1,
+    );
+  });
+  it("imports a new immutable version atomically and rejects duplicates", async () => {
+    shared.db = context("admin");
+    const p: UserProfile = {
+      uid: "admin",
+      name: "Admin",
+      roles: [],
+      admin: true,
+      active: true,
+    };
+    const form = {
+      ...t,
+      version: "2",
+      sourceHash: "a".repeat(64),
+      printProfile: "unverified",
+    } as TemplateVersion;
+    const imported = await importTemplate(reference.machine, form, p);
+    expect(imported).toContain("__2");
+    await expect(importTemplate(reference.machine, form, p)).rejects.toThrow(
+      "นำเข้าไฟล์นี้แล้ว",
+    );
+  });
+  it("imports Robot once with its ready profile/mapping and rejects the same file even with a different version", async () => {
+    await env.clearFirestore();
+    await env.withSecurityRulesDisabled(async (c) => {
+      await setDoc(doc(c.firestore(), "users", "admin"), {
+        name: "Admin",
+        roles: [],
+        active: true,
+        admin: true,
+      });
+    });
+    shared.db = context("admin");
+    const actor: UserProfile = {
+      uid: "admin",
+      name: "Admin",
+      roles: [],
+      admin: true,
+      active: true,
+    };
+    const bytes = fs.readFileSync("public/templates/robot-original.xls"),
+      book = readWorkbook(
+        bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length),
+      );
+    const profile = buildPrintProfile(
+      t as TemplateVersion,
+      reference.machine,
+      captureLayout(book, t.sheetName),
+    );
+    const imported = await importTemplate(
+      reference.machine,
+      t as TemplateVersion,
+      actor,
+      profile,
+    );
+    for (const name of [
+      "machines",
+      "templateVersions",
+      "printProfiles",
+      "signatureMappings",
+      "importJobs",
+      "importSources",
+    ]) {
+      const rows = await getDocs(
+        query(collection(context("admin"), name), limit(100)),
+      );
+      expect(rows.size).toBe(1);
+    }
+    expect(
+      (await getDoc(doc(context("admin"), "printProfiles", imported))).data(),
+    ).toMatchObject({ status: "Ready", renderer: "robot-ma07" });
+    await expect(
+      importTemplate(
+        reference.machine,
+        { ...t, version: "99" } as TemplateVersion,
+        actor,
+        profile,
+      ),
+    ).rejects.toThrow("นำเข้าไฟล์นี้แล้ว");
+    await assertFails(
+      updateDoc(doc(context("admin"), "printProfiles", imported), {
+        layoutJson: "{}",
+        updatedBy: "admin",
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(context("op"), "printProfiles", imported), {
+        layoutJson: "{}",
+      }),
+    );
+  });
+  it("imports an original form/archive once and completes the signed workflow using its own 13-item mapping", async () => {
+    const f = await originalFixture("MA-07 Erector.xls"),
+      form = f.template;
+    const actor: UserProfile = {
+      uid: "admin",
+      name: "Admin",
+      roles: [],
+      admin: true,
+      active: true,
+    };
+    shared.db = context("admin");
+    await expect(
+      importTemplate(f.machine, form, actor, f.profile, f.chunks.slice(1)),
+    ).rejects.toThrow("ไม่ครบ");
+    expect(
+      (
+        await getDoc(doc(context("admin"), "templateVersions", form.id))
+      ).exists(),
+    ).toBe(false);
+    await importTemplate(f.machine, form, actor, f.profile, f.chunks);
+    expect(
+      (await getDoc(doc(context("admin"), "machines", f.machine.id))).data()
+        ?.printStatus,
+    ).toBe("Ready");
+    expect(await originalTemplateBytes(f.profile)).toEqual(
+      new Uint8Array(f.raw),
+    );
+    await expect(
+      importTemplate(f.machine, form, actor, f.profile, f.chunks),
+    ).rejects.toThrow("นำเข้าไฟล์นี้แล้ว");
+    const operator: UserProfile = {
+      uid: "op",
+      name: "Operator",
+      roles: ["operator"],
+      admin: false,
+      active: true,
+    };
+    shared.db = context("op");
+    const d = newInspection(f.machine, form, operator, "2026-11-03");
+    d.results = d.results.map((r) => ({ ...r, value: "/" }));
+    expect(d.results.every((r) => !("minutes" in r))).toBe(true);
+    d.revision = await saveDraft(d, operator, form);
+    d.revision = await transition(d, "Submitted", operator, form);
+    for (const [uid, role, to] of [
+      ["rev", "reviewer", "Reviewed"],
+      ["ack", "acknowledger", "Acknowledged"],
+      ["ack", "acknowledger", "Completed"],
+    ] as const) {
+      const saved = {
+        ...(await getDoc(doc(context(uid), "inspections", d.id))).data(),
+        id: d.id,
+      } as unknown as import("../src/types").Inspection;
+      shared.db = context(uid);
+      await transition(
+        saved,
+        to,
+        {
+          uid,
+          name: uid === "rev" ? "Reviewer" : "Acknowledger",
+          roles: [role],
+          admin: false,
+          active: true,
+        },
+        form,
+      );
+    }
+    shared.db = context("admin");
+    const completed = {
+      ...(await getDoc(doc(context("admin"), "inspections", d.id))).data(),
+      id: d.id,
+    } as unknown as import("../src/types").Inspection;
+    const byInspection = await reportSignatures([completed]);
+    expect(byInspection[d.id].operator?.mappingId).toBe(form.id);
+    const bytes = await exportExcel(
+      [completed],
+      form,
+      "2026-11",
+      undefined,
+      undefined,
+      { profile: f.profile, byInspection },
+    );
+    const { default: ExcelJS } = await import("exceljs");
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(bytes as never);
+    expect(wb.worksheets.map((s) => s.name)).toEqual([form.sheetName]);
+    expect(wb.worksheets[0].getImages()).toHaveLength(12);
+    await assertFails(
+      updateDoc(doc(context("admin"), "templateChunks", form.id + "__0"), {
+        data: "AAAA",
+      }),
+    );
+    await assertFails(
+      setDoc(doc(context("op"), "templateChunks", "forged__0"), {
+        ...f.chunks[0],
+        createdBy: "op",
+        createdAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      setDoc(doc(context("admin"), "templateChunks", "forged__0"), {
+        ...f.chunks[0],
+        templateVersionId: "forged",
+        sourceHash: "0".repeat(64),
+        createdBy: "admin",
+        createdAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(context("admin"), "printProfiles", form.id), {
+        layoutJson: "{}",
+        updatedBy: "admin",
+        updatedAt: serverTimestamp(),
+      }),
+    );
+  });
+  it("imports another real machine atomically, permits the signed workflow before print setup, and keeps old snapshots on profile edits", async () => {
+    const bytes = fs.readFileSync("../MA-02/MA-07 Erector.xls"),
+      book = readWorkbook(
+        bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length),
+      ),
+      sheet = book.SheetNames.find(
+        (_, i) => !book.Workbook?.Sheets?.[i]?.Hidden,
+      )!,
+      meta = detectMetadata(book.Sheets[sheet]);
+    const form: TemplateVersion = {
+      ...(t as TemplateVersion),
+      id: "",
+      machineId: meta.assetCode,
+      formCode: meta.formCode,
+      sheetName: sheet,
+      sourceHash: crypto.createHash("sha256").update(bytes).digest("hex"),
+      sourceFile: "MA-07 Erector.xls",
+      company: meta.company,
+      items: parseSheet(book.Sheets[sheet], defaultMapping),
+      printProfile: "unverified",
+    };
+    form.id = templateIdentity(form);
+    form.printProfileId = form.id;
+    const machine = {
+      id: form.machineId,
+      assetCode: form.machineId,
+      name: meta.name || "Erector",
+      department: "บรรจุ",
+      active: true,
+      templateVersionId: form.id,
+    };
+    const actor: UserProfile = {
+        uid: "admin",
+        name: "Admin",
+        roles: [],
+        admin: true,
+        active: true,
+      },
+      profile = buildPrintProfile(form, machine, {
+        ...captureLayout(book, sheet),
+        features: ["วัตถุทดสอบที่ยังไม่รองรับ"],
+      });
+    shared.db = context("admin");
+    await importTemplate(machine, form, actor, profile);
+    expect(
+      (await getDoc(doc(context("admin"), "machines", machine.id))).data(),
+    ).toMatchObject({ printStatus: "Print Setup Required" });
+    const draft = newInspection(
+      machine,
+      form,
+      {
+        uid: "op",
+        name: "Operator",
+        roles: ["operator"],
+        admin: false,
+        active: true,
+      },
+      "2026-11-03",
+    );
+    draft.results = draft.results.map((r) => ({
+      ...r,
+      value: "/",
+      minutes: 1,
+    }));
+    shared.db = context("op");
+    draft.revision = await saveDraft(
+      draft,
+      {
+        uid: "op",
+        name: "Operator",
+        roles: ["operator"],
+        admin: false,
+        active: true,
+      },
+      form,
+    );
+    draft.revision = await transition(
+      draft,
+      "Submitted",
+      {
+        uid: "op",
+        name: "Operator",
+        roles: ["operator"],
+        admin: false,
+        active: true,
+      },
+      form,
+    );
+    const snapshot = await getDoc(
+      doc(context("op"), "inspectionSignatures", `${draft.id}_1_operator`),
+    );
+    expect(snapshot.data()).toMatchObject({
+      mappingId: "",
+      userId: "op",
+      signatureVersion: 1,
+    });
+    const submitted = {
+      ...(await getDoc(doc(context("op"), "inspections", draft.id))).data(),
+      id: draft.id,
+    } as unknown as import("../src/types").Inspection;
+    shared.db = context("rev");
+    await transition(
+      submitted,
+      "Reviewed",
+      {
+        uid: "rev",
+        name: "Reviewer",
+        roles: ["reviewer"],
+        admin: false,
+        active: true,
+      },
+      form,
+    );
+    const reviewedDoc = {
+      ...(await getDoc(doc(context("rev"), "inspections", draft.id))).data(),
+      id: draft.id,
+    } as unknown as import("../src/types").Inspection;
+    shared.db = context("ack");
+    const acknowledger: UserProfile = {
+      uid: "ack",
+      name: "Acknowledger",
+      roles: ["acknowledger"],
+      admin: false,
+      active: true,
+    };
+    await transition(reviewedDoc, "Acknowledged", acknowledger, form);
+    const acknowledged = {
+      ...(await getDoc(doc(context("ack"), "inspections", draft.id))).data(),
+      id: draft.id,
+    } as unknown as import("../src/types").Inspection;
+    await transition(acknowledged, "Completed", acknowledger, form);
+    shared.db = context("admin");
+    const layout = JSON.parse(profile.layoutJson);
+    layout.offsetX = 20;
+    await saveDraftPrintProfile(
+      { ...profile, layoutJson: JSON.stringify(layout) },
+      actor,
+    );
+    expect(
+      (
+        await getDoc(
+          doc(context("op"), "inspectionSignatures", `${draft.id}_1_operator`),
+        )
+      ).data(),
+    ).toEqual(snapshot.data());
+    await assertFails(
+      updateDoc(doc(context("admin"), "printProfiles", form.id), {
+        status: "Ready",
+        updatedAt: serverTimestamp(),
+        updatedBy: "admin",
+      }),
+    );
+    const collections: Record<string, unknown[]> = {};
+    for (const name of collectionNames) {
+      const rows = await getDocs(
+        query(collection(context("admin"), name), limit(100)),
+      );
+      collections[name] = rows.docs.map((d) => ({
+        id: d.id,
+        data: serializeValue(d.data(), (v) => v instanceof Timestamp),
+      }));
+    }
+    expect(() =>
+      validateBackup({
+        format: "factorycheck-backup",
+        version: 3,
+        projectId: "demo-factory-inspection",
+        exportedAt: new Date().toISOString(),
+        collections,
+      }),
+    ).not.toThrow();
+    const reviewed = {
+      ...(await getDoc(doc(context("admin"), "inspections", draft.id))).data(),
+      id: draft.id,
+    } as unknown as import("../src/types").Inspection;
+    await expect(
+      exportExcel(
+        [reviewed],
+        form,
+        "2026-11",
+        undefined,
+        await reportSignatures([reviewed]),
+        { profile, byInspection: await reportSignatures([reviewed]) },
+      ),
+    ).rejects.toThrow("วัตถุทดสอบที่ยังไม่รองรับ");
+    const next = await forkPrintVersion(form, "2", actor);
+    expect(next).not.toBe(form.id);
+    expect(
+      (await getDoc(doc(context("op"), "inspections", draft.id))).data()
+        ?.templateVersionId,
+    ).toBe(form.id);
+  });
+  it("deduplicates concurrent import requests through an atomic file/sheet identity", async () => {
+    shared.db = context("admin");
+    const actor: UserProfile = {
+      uid: "admin",
+      name: "Admin",
+      roles: [],
+      admin: true,
+      active: true,
+    };
+    const form = {
+      ...t,
+      version: "race",
+      sourceHash: "b".repeat(64),
+      printProfile: "unverified",
+    } as TemplateVersion;
+    const outcomes = await Promise.allSettled([
+      importTemplate(reference.machine, form, actor),
+      importTemplate(reference.machine, form, actor),
+    ]);
+    expect(outcomes.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(outcomes.filter((r) => r.status === "rejected")).toHaveLength(1);
+    const versions = await getDocs(
+      query(
+        collection(context("admin"), "templateVersions"),
+        where("sourceHash", "==", form.sourceHash),
+        limit(100),
+      ),
+    );
+    expect(versions.size).toBe(1);
+  });
+  it("rejects an incomplete unified import atomically and leaves no machine or version behind", async () => {
+    const machine = "TD-INCOMPLETE",
+      version = templateIdentity({ ...t, machineId: machine, version: "1" });
+    const db = context("admin"),
+      batch = writeBatch(db);
+    const { id: ignored, ...data } = t;
+    void ignored;
+    batch.set(doc(db, "templateVersions", version), {
+      ...data,
+      machineId: machine,
+      printProfileId: version,
+      createdAt: serverTimestamp(),
+    });
+    batch.set(doc(db, "machines", machine), {
+      name: "Incomplete",
+      assetCode: machine,
+      department: "Test",
+      active: true,
+      templateVersionId: version,
+      printProfileId: version,
+      printStatus: "Ready",
+      updatedAt: serverTimestamp(),
+    });
+    await assertFails(batch.commit());
+    expect((await getDoc(doc(db, "machines", machine))).exists()).toBe(false);
+    expect((await getDoc(doc(db, "templateVersions", version))).exists()).toBe(
+      false,
+    );
+  });
+  it("migrates existing template links create-only without changing signed documents or mapping", async () => {
+    await commit("op", 0, "", "Draft");
+    await commit("op", 1, "Draft", "Submitted", {
+      submittedAt: serverTimestamp(),
+    });
+    const docBefore = (
+        await getDoc(doc(context("admin"), "inspections", id))
+      ).data(),
+      mapBefore = (
+        await getDoc(doc(context("admin"), "signatureMappings", tid))
+      ).data(),
+      templateBefore = (
+        await getDoc(doc(context("admin"), "templateVersions", tid))
+      ).data();
+    shared.db = context("admin");
+    const actor: UserProfile = {
+      uid: "admin",
+      name: "Admin",
+      roles: [],
+      admin: true,
+      active: true,
+    };
+    await migratePrintProfile(t as TemplateVersion, actor);
+    await migratePrintProfile(t as TemplateVersion, actor);
+    expect(
+      (await getDoc(doc(context("admin"), "inspections", id))).data(),
+    ).toEqual(docBefore);
+    expect(
+      (await getDoc(doc(context("admin"), "signatureMappings", tid))).data(),
+    ).toEqual(mapBefore);
+    expect(
+      (await getDoc(doc(context("admin"), "templateVersions", tid))).data(),
+    ).toEqual(templateBefore);
+    expect(
+      (await getDoc(doc(context("admin"), "machines", t.machineId))).data(),
+    ).toMatchObject({ printProfileId: tid, printStatus: "Ready" });
+  });
+  it("validates all 32 results in four bounded sections without rule expression overflow", async () => {
+    const expanded = Array.from({ length: 32 }, (_, i) => ({
+      ...t.items[i % 16],
+      id: `item-${i + 1}`,
+      order: i + 1,
+    }));
+    await env.withSecurityRulesDisabled(async (c) => {
+      await updateDoc(doc(c.firestore(), "templateVersions", tid), {
+        items: expanded,
+      });
+    });
+    const rs = expanded.map((i) => ({
+      itemId: i.id,
+      value: "/",
+      minutes: 2,
+      note: "",
+    }));
+    await assertSucceeds(commit("op", 0, "", "Draft", { results: rs }));
+    await assertSucceeds(
+      commit("op", 1, "Draft", "Submitted", {
+        results: rs,
+        submittedAt: serverTimestamp(),
+      }),
+    );
+    await assertSucceeds(
+      commit("rev", 2, "Submitted", "Reviewed", {
+        results: rs,
+        reviewedUid: "rev",
+        reviewedBy: "Reviewer",
+        reviewedAt: serverTimestamp(),
+      }),
+    );
+    await assertSucceeds(
+      commit("ack", 3, "Reviewed", "Acknowledged", {
+        results: rs,
+        acknowledgedUid: "ack",
+        acknowledgedBy: "Acknowledger",
+        acknowledgedAt: serverTimestamp(),
+      }),
+    );
+    await assertSucceeds(
+      commit("ack", 4, "Acknowledged", "Completed", {
+        results: rs,
+        completedAt: serverTimestamp(),
+      }),
+    );
+  });
+  it("round-trips a signed database backup through dry-run and create-only restore", async () => {
+    await commit("op", 0, "", "Draft");
+    await commit("op", 1, "Draft", "Submitted", {
+      submittedAt: serverTimestamp(),
+    });
+    await commit("rev", 2, "Submitted", "Reviewed", {
+      reviewedBy: "Reviewer",
+      reviewedUid: "rev",
+      reviewedAt: serverTimestamp(),
+    });
+    await commit("ack", 3, "Reviewed", "Acknowledged", {
+      acknowledgedBy: "Acknowledger",
+      acknowledgedUid: "ack",
+      acknowledgedAt: serverTimestamp(),
+    });
+    await commit("ack", 4, "Acknowledged", "Completed", {
+      completedAt: serverTimestamp(),
+    });
+    await env.withSecurityRulesDisabled(async (c) => {
+      const db = c.firestore();
+      await setDoc(doc(db, "notificationSettings", "global"), {
+        workflowEnabled: true,
+        expectedSenderEmail: "sender@example.com",
+        testRecipient: "test@example.com",
+        appBaseUrl: "https://factory.example.com",
+        overdueHours: 24,
+      });
+      await setDoc(doc(db, "notificationRuntime", "state"), {
+        verifiedSender: "sender@example.com",
+        verifiedTestRecipient: "test@example.com",
+        workerVersion: 2,
+        lastSuccessfulTestAt: serverTimestamp(),
+      });
+      await setDoc(doc(db, "notificationOutbox", "pending-mail"), {
+        eventId: "pending-mail",
+        eventType: "Test",
+        status: "Pending",
+        deliveryState: "Sending",
+        attempts: 1,
+        uncertain: false,
+        retryAllowed: true,
+        createdAt: serverTimestamp(),
+      });
+      await setDoc(doc(db, "notificationOutbox", "sent-mail"), {
+        eventId: "sent-mail",
+        eventType: "Test",
+        status: "Sent",
+        deliveryState: "Idle",
+        attempts: 1,
+        uncertain: false,
+        retryAllowed: false,
+        createdAt: serverTimestamp(),
+      });
+      await setDoc(doc(db, "notificationLogs", "sent-mail__1"), {
+        eventId: "sent-mail",
+        attempt: 1,
+        status: "Sent",
+        at: serverTimestamp(),
+      });
+    });
+    for (const name of collectionNames) {
+      await assertSucceeds(
+        getDocs(query(collection(context("admin"), name), limit(100))),
+      );
+    }
+    await assertFails(
+      getDocs(query(collection(context("op"), "accessControl"), limit(100))),
+    );
+    await assertFails(getDocs(collection(context("admin"), "accessControl")));
+    const path = fs.mkdtempSync("/tmp/factory-backup-test-") + "/backup.json";
+    const run = (script: string, args: string[] = []) =>
+      execFileSync(process.execPath, [`scripts/${script}.mjs`, ...args], {
+        env: {
+          ...process.env,
+          FIRESTORE_EMULATOR_HOST: "127.0.0.1:8080",
+          FIREBASE_PROJECT_ID: "demo-factory-inspection",
+        },
+        encoding: "utf8",
+        timeout: 15000,
+      });
+    expect(run("backup", ["--out", path])).toContain("Saved");
+    await env.clearFirestore();
+    expect(run("restore", ["--file", path])).toContain("DRY RUN");
+    expect(
+      run("restore", [
+        "--file",
+        path,
+        "--apply",
+        "--confirm-project",
+        "demo-factory-inspection",
+      ]),
+    ).toContain("Restore complete");
+    await assertSucceeds(getDoc(doc(context("op"), "inspections", id)));
+    const restored = (
+      await getDoc(
+        doc(context("op"), "inspectionSignatures", `${id}_1_operator`),
+      )
+    ).data()!;
+    expect(restored.signatureImage).toBe(signatureFixture().signatureImage);
+    expect(restored.signatureVersion).toBe(1);
+    const restoredSettings = (
+      await getDoc(doc(context("admin"), "notificationSettings", "global"))
+    ).data()!;
+    const restoredRuntime = (
+      await getDoc(doc(context("admin"), "notificationRuntime", "state"))
+    ).data()!;
+    const held = (
+      await getDoc(doc(context("admin"), "notificationOutbox", "pending-mail"))
+    ).data()!;
+    expect(restoredSettings.workflowEnabled).toBe(false);
+    expect(restoredRuntime.lastSuccessfulTestAt).toBeNull();
+    expect(held.status).toBe("Failed");
+    expect(held.uncertain).toBe(true);
+    expect(held.retryAcknowledgedDuplicateRisk).toBe(false);
+    expect(
+      (
+        await getDoc(doc(context("admin"), "notificationOutbox", "sent-mail"))
+      ).data()!.status,
+    ).toBe("Sent");
+    expect(
+      (
+        await getDoc(doc(context("admin"), "notificationLogs", "sent-mail__1"))
+      ).data()!.status,
+    ).toBe("Sent");
+
+    expect(() =>
+      run("restore", [
+        "--file",
+        path,
+        "--apply",
+        "--confirm-project",
+        "demo-factory-inspection",
+      ]),
+    ).toThrow();
+  });
+  it("keeps a signed snapshot unchanged after replacing the default signature and after refresh", async () => {
+    shared.db = context("op");
+    const p: UserProfile = {
+      uid: "op",
+      name: "Operator",
+      roles: ["operator"],
+      admin: false,
+      active: true,
+    };
+    const d = newInspection(
+      reference.machine,
+      t as TemplateVersion,
+      p,
+      "2026-11-03",
+    );
+    d.results = results.map((r) => ({ ...r, value: "/" as const }));
+    d.revision = await saveDraft(d, p, t as TemplateVersion);
+    await transition(d, "Submitted", p, t as TemplateVersion);
+    const saved = {
+      ...(await getDoc(doc(context("op"), "inspections", id))).data(),
+      id,
+    } as import("../src/types").Inspection;
+    const old = (await inspectionSignatures(saved)).operator!;
+    await saveDefaultSignature(p, "operator", signatureFixture(3));
+    expect((await defaultSignature("op", "operator"))?.signatureVersion).toBe(
+      2,
+    );
+    const refreshed = (await inspectionSignatures(saved)).operator!;
+    expect(refreshed.signatureVersion).toBe(1);
+    expect(refreshed.signatureImage).toBe(old.signatureImage);
+    expect(refreshed.signatureImage).not.toBe(
+      signatureFixture(3).signatureImage,
+    );
+  });
+  it("denies reading another master, updating a snapshot, and placing another role signature", async () => {
+    await assertFails(
+      getDoc(doc(context("rev"), "signatureVersions", "op__operator__1")),
+    );
+    await assertFails(
+      getDoc(doc(context("rev"), "signatureDefaults", "op__operator")),
+    );
+    await commit("op", 0, "", "Draft");
+    await commit("op", 1, "Draft", "Submitted", {
+      submittedAt: serverTimestamp(),
+    });
+    await assertFails(
+      updateDoc(
+        doc(context("op"), "inspectionSignatures", `${id}_1_operator`),
+        { signatureImage: signatureFixture(2).signatureImage },
+      ),
+    );
+    const snap = (
+      await getDoc(
+        doc(context("op"), "inspectionSignatures", `${id}_1_operator`),
+      )
+    ).data()!;
+    await assertFails(
+      setDoc(doc(context("op"), "inspectionSignatures", `${id}_2_reviewer`), {
+        ...snap,
+        role: "reviewer",
+        revision: 2,
+        userId: "rev",
+      }),
+    );
+  });
+  it("rejects an atomic approval that substitutes another person's image and rejects immutable master or mapping edits", async () => {
+    await commit("op", 0, "", "Draft");
+    await commit("op", 1, "Draft", "Submitted", {
+      submittedAt: serverTimestamp(),
+    });
+    const db = context("rev"),
+      batch = writeBatch(db),
+      signatureId = `${id}_2_reviewer`;
+    batch.update(doc(db, "inspections", id), {
+      status: "Reviewed",
+      revision: 2,
+      reviewedBy: "Reviewer",
+      reviewedUid: "rev",
+      reviewedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      signatureRefs: { operator: `${id}_1_operator`, reviewer: signatureId },
+      signatureMappingId: tid,
+    });
+    batch.set(doc(db, "inspectionSignatures", signatureId), {
+      ...signatureFixture(),
+      inspectionId: id,
+      userId: "rev",
+      role: "reviewer",
+      displayName: "Reviewer",
+      signatureVersion: 1,
+      versionId: "rev__reviewer__1",
+      mappingId: tid,
+      revision: 2,
+      signedAt: serverTimestamp(),
+    });
+    batch.set(doc(db, "auditLogs", `${id}_2`), {
+      inspectionId: id,
+      revision: 2,
+      from: "Submitted",
+      to: "Reviewed",
+      actorUid: "rev",
+      actorName: "Reviewer",
+      reason: "",
+      results,
+      at: serverTimestamp(),
+      signatureId,
+      signatureRole: "reviewer",
+      signatureVersion: 1,
+    });
+    await assertFails(batch.commit());
+    expect((await getDoc(doc(db, "inspections", id))).data()!.status).toBe(
+      "Submitted",
+    );
+    expect(
+      (await getDoc(doc(db, "inspectionSignatures", signatureId))).exists(),
+    ).toBe(false);
+    await assertFails(
+      updateDoc(doc(context("op"), "signatureVersions", "op__operator__1"), {
+        ...signatureFixture(4),
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(context("rev"), "signatureDefaults", "op__operator"), {
+        versionId: "rev__reviewer__1",
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(context("admin"), "signatureMappings", tid), {
+        firstDayX: 1,
+      }),
+    );
+  });
+  it("requires a snapshot and matching audit to approve, and rejects oversized signatures and stale registration", async () => {
+    await commit("op", 0, "", "Draft");
+    await commit("op", 1, "Draft", "Submitted", {
+      submittedAt: serverTimestamp(),
+    });
+    await assertFails(
+      updateDoc(doc(context("rev"), "inspections", id), {
+        status: "Reviewed",
+        revision: 2,
+        reviewedBy: "Reviewer",
+        reviewedUid: "rev",
+        reviewedAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    shared.db = context("op", true);
+    await expect(
+      saveDefaultSignature(
+        {
+          uid: "op",
+          name: "Operator",
+          roles: ["operator"],
+          admin: false,
+          active: true,
+        },
+        "operator",
+        signatureFixture(2),
+      ),
+    ).rejects.toThrow();
+    shared.db = context("op");
+    await expect(
+      saveDefaultSignature(
+        {
+          uid: "op",
+          name: "Operator",
+          roles: ["operator"],
+          admin: false,
+          active: true,
+        },
+        "operator",
+        {
+          ...signatureFixture(),
+          signatureImage: "data:image/png;base64," + "a".repeat(40000),
+        },
+      ),
+    ).rejects.toThrow("24 KB");
+  });
+  it("clears active signatures on return, preserves historic receipt, and creates a fresh receipt on resubmission", async () => {
+    await commit("op", 0, "", "Draft");
+    await commit("op", 1, "Draft", "Submitted", {
+      submittedAt: serverTimestamp(),
+    });
+    await commit("rev", 2, "Submitted", "Returned", { reason: "Correct this" });
+    const returned = (
+      await getDoc(doc(context("op"), "inspections", id))
+    ).data()!;
+    expect(returned.signatureRefs).toEqual({});
+    await assertSucceeds(
+      getDoc(doc(context("op"), "inspectionSignatures", `${id}_1_operator`)),
+    );
+    await commit("op", 3, "Returned", "Submitted", {
+      reason: "Correct this",
+      submittedAt: serverTimestamp(),
+    });
+    const submitted = (
+      await getDoc(doc(context("op"), "inspections", id))
+    ).data()!;
+    expect(submitted.signatureRefs.operator).toBe(`${id}_3_operator`);
+  });
+});
+
+describe("notification authorization", () => {
+  const settings = () => ({
+    workflowEnabled: false,
+    expectedSenderEmail: "sender@example.com",
+    testRecipient: "test@example.com",
+    appBaseUrl: "https://factory.example.com",
+    overdueHours: 24,
+    updatedAt: serverTimestamp(),
+    updatedBy: "admin",
+  });
+  async function testRequest(
+    uid: string,
+    eventId: string,
+    extra: Record<string, unknown> = {},
+  ) {
+    const db = context(uid),
+      batch = writeBatch(db);
+    batch.set(doc(db, "notificationOutbox", eventId), {
+      eventId,
+      eventType: "Test",
+      inspectionId: "",
+      sourceRevision: -1,
+      auditId: "",
+      sourceStatus: "",
+      sourceAt: "",
+      createdBy: uid,
+      status: "Pending",
+      deliveryState: "Idle",
+      attempts: 0,
+      uncertain: false,
+      retryAllowed: true,
+      createdAt: serverTimestamp(),
+      availableAt: serverTimestamp(),
+      ...extra,
+    });
+    batch.set(doc(db, "notificationTestLimits", uid), {
+      lastRequestedAt: serverTimestamp(),
+      updatedBy: uid,
+      lastEventId: eventId,
+    });
+    return batch.commit();
+  }
+  it("allows fresh authenticated admins to configure recipients, but rejects role selection and stale auth", async () => {
+    await assertSucceeds(
+      setDoc(
+        doc(context("admin"), "notificationSettings", "global"),
+        settings(),
+      ),
+    );
+    await assertFails(
+      setDoc(doc(context("op"), "notificationSettings", "global"), {
+        ...settings(),
+        updatedBy: "op",
+      }),
+    );
+    await assertFails(
+      setDoc(
+        doc(context("admin", true), "notificationSettings", "global"),
+        settings(),
+      ),
+    );
+    await assertFails(
+      getDoc(doc(context("op"), "notificationSettings", "global")),
+    );
+  });
+  it("allows Admin emergency control without manual recipient proofs, keeps legacy workers off and runtime server-only", async () => {
+    const config = {
+      ...settings(),
+      notificationMode: "automatic-role",
+      emergencyStop: false,
+    };
+    await assertSucceeds(
+      setDoc(doc(context("admin"), "notificationSettings", "global"), config),
+    );
+    await assertSucceeds(
+      updateDoc(doc(context("admin"), "notificationSettings", "global"), {
+        emergencyStop: true,
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      setDoc(doc(context("admin"), "notificationSettings", "global"), {
+        ...config,
+        workflowEnabled: true,
+      }),
+    );
+    await assertFails(
+      setDoc(doc(context("admin"), "notificationSettings", "global"), {
+        ...config,
+        emergencyStop: "false",
+      }),
+    );
+    await assertFails(
+      setDoc(doc(context("admin"), "notificationSettings", "global"), {
+        ...config,
+        notificationMode: "manual",
+      }),
+    );
+    await assertFails(
+      setDoc(doc(context("op"), "notificationSettings", "global"), {
+        ...config,
+        updatedBy: "op",
+      }),
+    );
+    await assertFails(
+      setDoc(doc(context("admin"), "notificationRuntime", "state"), {
+        workerVersion: 4,
+        authLookupReady: true,
+        effectiveWorkflowEnabled: true,
+      }),
+    );
+  });
+  it("accepts only the signed user's verified Google email, not an admin edit or another UID", async () => {
+    const verified = env
+      .authenticatedContext("op", {
+        ...recent,
+        email: "op@example.com",
+        email_verified: true,
+      })
+      .firestore();
+    const cache = {
+      userId: "op",
+      email: "op@example.com",
+      emailVerified: true,
+      provider: "google.com",
+      disabled: false,
+      updatedAt: serverTimestamp(),
+    };
+    await assertSucceeds(setDoc(doc(verified, "userAuthEmails", "op"), cache));
+    await assertFails(
+      setDoc(doc(verified, "userAuthEmails", "op"), {
+        ...cache,
+        email: "forged@example.com",
+      }),
+    );
+    await assertFails(
+      setDoc(doc(verified, "userAuthEmails", "rev"), {
+        ...cache,
+        userId: "rev",
+      }),
+    );
+    await assertFails(
+      setDoc(doc(context("admin"), "userAuthEmails", "op"), {
+        ...cache,
+        email: "edited@example.com",
+      }),
+    );
+    const unverified = env
+      .authenticatedContext("op", {
+        ...recent,
+        email: "op@example.com",
+        email_verified: false,
+      })
+      .firestore();
+    await assertFails(setDoc(doc(unverified, "userAuthEmails", "op"), cache));
+  });
+  it("accepts only bounded admin Test requests with an atomic cooldown record", async () => {
+    await assertSucceeds(testRequest("admin", "test__admin__first"));
+    await assertFails(testRequest("admin", "test__admin__second"));
+    await assertFails(testRequest("op", "test__op__first"));
+    await assertFails(
+      setDoc(
+        doc(context("admin"), "notificationOutbox", "test__admin__notAtomic"),
+        { eventType: "Test" },
+      ),
+    );
+  });
+  it("rejects forged workflow events, recipients, actors and mail success records from every frontend", async () => {
+    await assertFails(
+      testRequest("admin", "test__admin__forged", {
+        eventType: "Submitted",
+        inspectionId: id,
+      }),
+    );
+    await assertFails(
+      testRequest("admin", "test__admin__extra", {
+        recipientEmails: ["attacker@example.com"],
+      }),
+    );
+    await assertFails(
+      testRequest("op", "test__admin__actor", { createdBy: "admin" }),
+    );
+    await assertSucceeds(testRequest("admin", "test__admin__valid"));
+    await assertFails(
+      updateDoc(
+        doc(context("admin"), "notificationOutbox", "test__admin__valid"),
+        { status: "Sent" },
+      ),
+    );
+    await assertFails(
+      setDoc(doc(context("admin"), "notificationLogs", "fake"), {
+        status: "Sent",
+      }),
+    );
+    await assertFails(
+      getDoc(
+        doc(
+          env.unauthenticatedContext().firestore(),
+          "notificationOutbox",
+          "test__admin__valid",
+        ),
+      ),
+    );
+  });
+  it("requires explicit duplicate-risk acknowledgement for an ambiguous retry and prevents payload edits", async () => {
+    await env.withSecurityRulesDisabled(async (c) =>
+      setDoc(doc(c.firestore(), "notificationOutbox", "uncertain"), {
+        eventId: "uncertain",
+        status: "Failed",
+        deliveryState: "Unknown",
+        uncertain: true,
+        retryAllowed: true,
+        attempts: 1,
+        createdAt: serverTimestamp(),
+      }),
+    );
+    const patch = {
+      status: "Retry",
+      availableAt: serverTimestamp(),
+      retryRequestedAt: serverTimestamp(),
+      retryApprovedBy: "admin",
+      retryAcknowledgedDuplicateRisk: false,
+    };
+    await assertFails(
+      updateDoc(
+        doc(context("admin"), "notificationOutbox", "uncertain"),
+        patch,
+      ),
+    );
+    await assertFails(
+      updateDoc(doc(context("admin"), "notificationOutbox", "uncertain"), {
+        ...patch,
+        retryAcknowledgedDuplicateRisk: true,
+        recipientEmails: ["attacker@example.com"],
+      }),
+    );
+    await assertSucceeds(
+      updateDoc(doc(context("admin"), "notificationOutbox", "uncertain"), {
+        ...patch,
+        retryAcknowledgedDuplicateRisk: true,
+      }),
+    );
+  });
+});
+
+describe("Apps Script Firestore REST protocol", () => {
+  it("round-trips typed values, queries with cursors and applies atomic preconditions against Firestore", () => {
+    type Data = Record<string, unknown>;
+    interface Snapshot {
+      id: string;
+      name: string;
+      updateTime: string;
+      data: Data;
+    }
+    interface RestStore {
+      get(c: string, id: string): Snapshot | null;
+      createEvent(id: string, data: Data): boolean;
+      patch(c: string, id: string, d: Data, time?: string): unknown;
+      query(
+        c: string,
+        f: unknown[],
+        o: string[][],
+        n: number,
+        cursor?: unknown[],
+      ): Snapshot[];
+      filter(f: string, o: string, v: unknown): unknown;
+    }
+    const sandbox = vm.createContext({
+      Date,
+      console,
+      ScriptApp: { getOAuthToken: () => "owner" },
+      UrlFetchApp: {
+        fetch: (url: string, options: { method: string; payload?: string }) => {
+          const local = url.replace(
+            "https://firestore.googleapis.com",
+            "http://127.0.0.1:8080",
+          );
+          if (!local.startsWith("http://127.0.0.1:8080/"))
+            throw new Error("Network outside emulator blocked");
+          const args = [
+            "-sS",
+            "--max-time",
+            "5",
+            "-X",
+            options.method.toUpperCase(),
+            "-H",
+            "Authorization: Bearer owner",
+            "-H",
+            "Content-Type: application/json",
+            "-w",
+            "\n%{http_code}",
+            ...(options.payload ? ["--data-binary", options.payload] : []),
+            local,
+          ];
+          const response = execFileSync("curl", args, { encoding: "utf8" }),
+            index = response.lastIndexOf("\n");
+          return {
+            getResponseCode: () => Number(response.slice(index + 1)),
+            getContentText: () => response.slice(0, index),
+          };
+        },
+      },
+    });
+    vm.runInContext(
+      fs.readFileSync("apps-script/Firestore.gs", "utf8"),
+      sandbox,
+    );
+    const store = (
+      sandbox.NotificationFirestore as { create(p: string): RestStore }
+    ).create("demo-factory-inspection");
+    expect(store.get("notificationOutbox", "missing-rest-test")).toBeNull();
+    const time = new Date("2026-11-04T00:00:00.000Z"),
+      data = {
+        status: "Pending",
+        availableAt: time,
+        createdAt: time,
+        list: ["Thai", "ไทย"],
+        count: 1,
+        nested: { enabled: true },
+        empty: null,
+      };
+    expect(store.createEvent("rest-a", data)).toBe(true);
+    expect(store.createEvent("rest-a", data)).toBe(false);
+    expect(store.createEvent("rest-b", data)).toBe(true);
+    const first = store.get("notificationOutbox", "rest-a")!;
+    expect(first.data.list).toEqual(["Thai", "ไทย"]);
+    expect(first.data.nested).toEqual({ enabled: true });
+    expect(first.data.count).toBe(1);
+    expect(Date.parse(String(first.data.availableAt))).toBe(time.getTime());
+    const filters = [
+        store.filter("status", "IN", ["Pending", "Retry"]),
+        store.filter("availableAt", "LESS_THAN_OR_EQUAL", time),
+      ],
+      order = [
+        ["availableAt", "ASCENDING"],
+        ["__name__", "ASCENDING"],
+      ];
+    const rows = store.query("notificationOutbox", filters, order, 1);
+    expect(rows[0].id).toBe("rest-a");
+    const after = store.query("notificationOutbox", filters, order, 5, [
+      { timestampValue: rows[0].data.availableAt },
+      { referenceValue: rows[0].name },
+    ]);
+    expect(after.map((r) => r.id)).toEqual(["rest-b"]);
+    store.patch(
+      "notificationOutbox",
+      "rest-a",
+      { status: "Sent" },
+      first.updateTime,
+    );
+    expect(() =>
+      store.patch(
+        "notificationOutbox",
+        "rest-a",
+        { status: "Retry" },
+        first.updateTime,
+      ),
+    ).toThrow();
+    expect(store.get("notificationOutbox", "rest-a")!.data.status).toBe("Sent");
+  });
+});
+
+describe("database-enforced unique inspection slots and approved reinspections", () => {
+  const p = (uid = "op"): UserProfile => ({
+    uid,
+    name: uid === "op" ? "Operator" : "Other",
+    roles: ["operator"],
+    admin: false,
+    active: true,
+  });
+  const form = t as TemplateVersion;
+  const draft = (uid = "op", f = form, date = "2026-11-03") =>
+    newInspection(reference.machine, f, p(uid), date);
+  async function rawCreate(
+    uid: string,
+    d: ReturnType<typeof newInspection>,
+    makeSlot = true,
+  ) {
+    const db = context(uid),
+      batch = writeBatch(db),
+      { id: did, ...data } = d;
+    batch.set(doc(db, "inspections", did), {
+      ...data,
+      revision: 0,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      submittedAt: null,
+      reviewedAt: null,
+      acknowledgedAt: null,
+      completedAt: null,
+    });
+    for (let i = 0; i < Math.ceil(d.results.length / 8); i++)
+      batch.set(doc(db, "inspectionSections", `${did}_${i}`), {
+        inspectionId: did,
+        index: i,
+        results: d.results.slice(i * 8, i * 8 + 8),
+        complete: false,
+        revision: 0,
+        updatedAt: serverTimestamp(),
+      });
+    if (makeSlot)
+      batch.set(doc(db, "inspectionSlots", d.slotId!), {
+        machineId: d.machineId,
+        formFamily: d.formFamily,
+        frequency: d.inspectionType,
+        date: d.date,
+        inspectionId: did,
+        status: "Draft",
+        revision: 0,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    batch.set(doc(db, "auditLogs", `${did}_0`), {
+      inspectionId: did,
+      revision: 0,
+      from: "",
+      to: "Draft",
+      actorUid: uid,
+      actorName: p(uid).name,
+      reason: "",
+      results: d.results,
+      at: serverTimestamp(),
+    });
+    return batch.commit();
+  }
+  it("claims once across two independent client devices for the same operator and resumes after refresh", async () => {
+    const a = draft(),
+      b = draft(),
+      db1 = context("op"),
+      db2 = context("op");
+    shared.db = db1;
+    const first = saveDraft(a, p(), form);
+    shared.db = db2;
+    const second = saveDraft(b, p(), form);
+    const outcomes = await Promise.allSettled([first, second]);
+    expect(outcomes.filter((o) => o.status === "fulfilled")).toHaveLength(1);
+    const persisted = await getDoc(doc(db2, "inspections", a.id));
+    expect(persisted.data()?.revision).toBe(0);
+    shared.db = db2;
+    await assertSucceeds(
+      saveDraft({ ...persisted.data(), id: a.id } as typeof a, p(), form),
+    );
+    expect(
+      (await getDoc(doc(db2, "inspectionSlots", a.slotId!))).data()?.revision,
+    ).toBe(1);
+  });
+  it("allows only one of two operators racing, with no leaked owner names in the shared slot", async () => {
+    const a = draft(),
+      b = draft("other");
+    expect(a.id).toBe(b.id);
+    shared.db = context("op");
+    const first = saveDraft(a, p(), form);
+    shared.db = context("other");
+    const second = saveDraft(b, p("other"), form);
+    const outcomes = await Promise.allSettled([first, second]);
+    expect(outcomes.filter((o) => o.status === "fulfilled")).toHaveLength(1);
+    const slots = await getDocs(
+      query(collection(context("admin"), "inspectionSlots"), limit(100)),
+    );
+    expect(slots.size).toBe(1);
+    expect(slots.docs[0].data()).not.toHaveProperty("ownerName");
+    expect(
+      (
+        await getDocs(
+          query(collection(context("admin"), "inspections"), limit(100)),
+        )
+      ).size,
+    ).toBe(1);
+  });
+  it("rejects direct old UID/version IDs, forged family slots and orphan reservations through Rules", async () => {
+    const d = draft();
+    await assertFails(
+      rawCreate("op", { ...d, id: `op__${t.machineId}__${tid}__${d.date}` }),
+    );
+    await assertFails(
+      rawCreate("op", {
+        ...d,
+        formFamily: "fake",
+        slotId: `${t.machineId}__fake__daily__${d.date}`,
+        id: `normal__${t.machineId}__fake__daily__${d.date}`,
+      }),
+    );
+    await assertFails(rawCreate("op", d, false));
+    await assertFails(
+      setDoc(doc(context("op"), "inspectionSlots", d.slotId!), {
+        inspectionId: d.id,
+        status: "Draft",
+      }),
+    );
+    expect(
+      (await getDoc(doc(context("op"), "inspections", d.id))).exists(),
+    ).toBe(false);
+  });
+  it("keeps Returned editable in the original and forbids duplicates at every signed stage including Completed", async () => {
+    await commit("op", 0, "", "Draft");
+    await assertFails(rawCreate("other", draft("other")));
+    await commit("op", 1, "Draft", "Submitted", {
+      submittedAt: serverTimestamp(),
+    });
+    await assertFails(rawCreate("other", draft("other")));
+    await commit("rev", 2, "Submitted", "Returned", { reason: "แก้ไขผลตรวจ" });
+    shared.db = context("op");
+    let current = {
+      ...(await getDoc(doc(context("op"), "inspections", id))).data(),
+      id,
+    } as ReturnType<typeof newInspection>;
+    await assertSucceeds(saveDraft(current, p(), form));
+    await assertFails(rawCreate("other", draft("other")));
+    current = {
+      ...(await getDoc(doc(context("op"), "inspections", id))).data(),
+      id,
+    } as typeof current;
+    await transition(current, "Submitted", p(), form);
+    shared.db = context("rev");
+    let stage = {
+      ...(await getDoc(doc(context("rev"), "inspections", id))).data(),
+      id,
+    } as typeof current;
+    await transition(
+      stage,
+      "Reviewed",
+      {
+        uid: "rev",
+        name: "Reviewer",
+        roles: ["reviewer"],
+        admin: false,
+        active: true,
+      },
+      form,
+    );
+    await assertFails(rawCreate("other", draft("other")));
+    shared.db = context("ack");
+    stage = {
+      ...(await getDoc(doc(context("ack"), "inspections", id))).data(),
+      id,
+    } as typeof current;
+    const acknowledger = {
+      uid: "ack",
+      name: "Acknowledger",
+      roles: ["acknowledger" as const],
+      admin: false,
+      active: true,
+    };
+    await transition(stage, "Acknowledged", acknowledger, form);
+    stage = {
+      ...(await getDoc(doc(context("ack"), "inspections", id))).data(),
+      id,
+    } as typeof current;
+    await transition(stage, "Completed", acknowledger, form);
+    await assertFails(rawCreate("other", draft("other")));
+    expect(
+      (await getDoc(doc(context("op"), "inspectionSlots", slotKey))).data()
+        ?.status,
+    ).toBe("Completed");
+  });
+  it("does not reset uniqueness on Template Version changes, but accepts a weekly type and next Bangkok date", async () => {
+    const daily = draft();
+    shared.db = context("op");
+    await saveDraft(daily, p(), form);
+    const newer = { ...form, id: "new-version", version: "999" },
+      weekly = { ...form, id: "weekly-version", frequency: "weekly" as const };
+    await env.withSecurityRulesDisabled(async (c) => {
+      for (const f of [newer, weekly]) {
+        const { id, ...data } = f;
+        await setDoc(doc(c.firestore(), "templateVersions", id), data);
+      }
+    });
+    expect(draft("other", newer).id).toBe(daily.id);
+    await assertFails(rawCreate("other", draft("other", newer)));
+    shared.db = context("op");
+    await assertSucceeds(saveDraft(draft("op", weekly), p(), weekly));
+    await assertSucceeds(saveDraft(draft("op", form, "2026-11-04"), p(), form));
+    expect(
+      (
+        await getDocs(
+          query(collection(context("admin"), "inspections"), limit(100)),
+        )
+      ).size,
+    ).toBe(3);
+  });
+  it("blocks creation during migration and conflict slots, without deleting legacy records", async () => {
+    await env.withSecurityRulesDisabled(async (c) => {
+      await setDoc(doc(c.firestore(), "inspectionControl", "uniqueness"), {
+        state: "migrating",
+      });
+    });
+    await assertFails(rawCreate("op", draft()));
+    await env.withSecurityRulesDisabled(async (c) => {
+      await setDoc(doc(c.firestore(), "inspectionControl", "uniqueness"), {
+        state: "ready",
+      });
+      await setDoc(doc(c.firestore(), "inspectionSlots", slotKey), {
+        machineId: t.machineId,
+        formFamily: "routine",
+        frequency: t.frequency,
+        date: "2026-11-03",
+        inspectionId: "",
+        status: "Conflict",
+        revision: -1,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    });
+    await assertFails(rawCreate("op", draft()));
+    await assertFails(
+      updateDoc(doc(context("admin"), "inspectionControl", "uniqueness"), {
+        state: "ready",
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(context("admin"), "inspectionSlots", slotKey), {
+        status: "Draft",
+      }),
+    );
+  });
+  it("continues migrated legacy IDs without rewriting old audit or creating a second normal document", async () => {
+    const legacyId = `op__${t.machineId}__${tid}__2026-11-03`;
+    const {
+      slotId: _s,
+      formFamily: _f,
+      inspectionType: _t,
+      inspectionKind: _k,
+      reinspectionRequestId: _r,
+      parentInspectionId: _p,
+      ...legacy
+    } = base;
+    void [_s, _f, _t, _k, _r, _p];
+    await env.withSecurityRulesDisabled(async (c) => {
+      const db = c.firestore();
+      await setDoc(doc(db, "inspections", legacyId), legacy);
+      for (let i = 0; i < Math.ceil(results.length / 8); i++)
+        await setDoc(doc(db, "inspectionSections", `${legacyId}_${i}`), {
+          inspectionId: legacyId,
+          index: i,
+          results: results.slice(i * 8, i * 8 + 8),
+          complete: true,
+          revision: 0,
+          updatedAt: serverTimestamp(),
+        });
+      await setDoc(doc(db, "auditLogs", `${legacyId}_0`), {
+        inspectionId: legacyId,
+        revision: 0,
+        from: "",
+        to: "Draft",
+        actorUid: "op",
+        actorName: "Operator",
+        reason: "",
+        results,
+        at: serverTimestamp(),
+      });
+      await setDoc(doc(db, "inspectionSlots", slotKey), {
+        machineId: t.machineId,
+        formFamily: "routine",
+        frequency: t.frequency,
+        date: base.date,
+        inspectionId: legacyId,
+        status: "Draft",
+        revision: 0,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    });
+    shared.db = context("op");
+    const loaded = {
+      ...(await getDoc(doc(context("op"), "inspections", legacyId))).data(),
+      id: legacyId,
+    } as ReturnType<typeof newInspection>;
+    const originalAudit = (
+      await getDoc(doc(context("op"), "auditLogs", `${legacyId}_0`))
+    ).data();
+    await saveDraft(loaded, p(), form);
+    const savedLegacy = {
+      ...(await getDoc(doc(context("op"), "inspections", legacyId))).data(),
+      id: legacyId,
+    } as typeof loaded;
+    await assertSucceeds(transition(savedLegacy, "Submitted", p(), form));
+    await assertFails(rawCreate("other", draft("other")));
+    expect(
+      (await getDoc(doc(context("op"), "auditLogs", `${legacyId}_0`))).data(),
+    ).toEqual(originalAudit);
+    expect(
+      (await getDoc(doc(context("op"), "inspectionSlots", slotKey))).data()
+        ?.inspectionId,
+    ).toBe(legacyId);
+  });
+  it("does not report success or claim a slot when a transaction is rejected by the server", async () => {
+    const db = context("op"),
+      d = draft();
+    shared.db = db;
+    await env.withSecurityRulesDisabled(async (c) => {
+      await updateDoc(doc(c.firestore(), "users", "op"), { active: false });
+    });
+    await expect(saveDraft(d, p(), form)).rejects.toThrow();
+    expect(
+      (await getDoc(doc(context("admin"), "inspections", d.id))).exists(),
+    ).toBe(false);
+    expect(
+      (
+        await getDoc(doc(context("admin"), "inspectionSlots", d.slotId!))
+      ).exists(),
+    ).toBe(false);
+    expect(d.revision).toBe(-1);
+  });
+  it("approves a repair reinspection separately, consumes approval once and preserves original signatures/audit", async () => {
+    await commit("op", 0, "", "Draft");
+    await commit("op", 1, "Draft", "Submitted", {
+      submittedAt: serverTimestamp(),
+    });
+    await commit("rev", 2, "Submitted", "Reviewed", {
+      reviewedAt: serverTimestamp(),
+      reviewedUid: "rev",
+      reviewedBy: "Reviewer",
+    });
+    await commit("ack", 3, "Reviewed", "Acknowledged", {
+      acknowledgedAt: serverTimestamp(),
+      acknowledgedUid: "ack",
+      acknowledgedBy: "Acknowledger",
+    });
+    await commit("ack", 4, "Acknowledged", "Completed", {
+      completedAt: serverTimestamp(),
+    });
+    const original = (
+      await getDoc(doc(context("op"), "inspections", id))
+    ).data();
+    shared.db = context("op");
+    const slot = await inspectionSlot(t.machineId, form, "2026-11-03");
+    const rid = await requestReinspection(
+      slot!,
+      "ตรวจซ้ำหลังซ่อมสวิตช์",
+      p(),
+      "2026-11-04",
+    );
+    const readRequest = async () =>
+      ({
+        ...(
+          await getDoc(doc(context("op"), "reinspectionRequests", rid))
+        ).data(),
+        id: rid,
+      }) as Awaited<
+        ReturnType<
+          typeof import("../src/services/inspection-slots").reinspectionRequests
+        >
+      >[number];
+    const request = await readRequest();
+    await assertFails(
+      rawCreate(
+        "op",
+        {
+          ...draft(),
+          id: request.inspectionId,
+          inspectionKind: "reinspection",
+          reinspectionRequestId: rid,
+          parentInspectionId: id,
+        },
+        false,
+      ),
+    );
+    await expect(
+      startReinspection(request, reference.machine, form, p()),
+    ).rejects.toThrow("คำขอ");
+    await assertFails(
+      updateDoc(doc(context("op"), "reinspectionRequests", rid), {
+        status: "Approved",
+        approvedBy: "op",
+        revision: 1,
+        decidedAt: serverTimestamp(),
+        decisionReason: "อนุมัติเอง",
+      }),
+    );
+    // Even a user holding both roles cannot approve their own exception.
+    await env.withSecurityRulesDisabled(async (c) => {
+      await updateDoc(doc(c.firestore(), "users", "op"), {
+        roles: ["operator", "reviewer"],
+      });
+    });
+    const selfDb = context("op"),
+      selfBatch = writeBatch(selfDb);
+    selfBatch.update(doc(selfDb, "reinspectionRequests", rid), {
+      status: "Approved",
+      approvedBy: "op",
+      approvedByName: "Operator",
+      revision: 1,
+      decidedAt: serverTimestamp(),
+      decisionReason: "อนุมัติเอง",
+    });
+    selfBatch.set(doc(selfDb, "reinspectionAuditLogs", `${rid}_1`), {
+      requestId: rid,
+      revision: 1,
+      from: "Pending",
+      to: "Approved",
+      actorUid: "op",
+      reason: "อนุมัติเอง",
+      at: serverTimestamp(),
+    });
+    await assertFails(selfBatch.commit());
+    await env.withSecurityRulesDisabled(async (c) => {
+      await updateDoc(doc(c.firestore(), "users", "op"), {
+        roles: ["operator"],
+      });
+    });
+    shared.db = context("rev");
+    await decideReinspection(request, true, "ซ่อมแล้ว ให้ตรวจยืนยัน", {
+      uid: "rev",
+      name: "Reviewer",
+      roles: ["reviewer"],
+      admin: false,
+      active: true,
+    });
+    shared.db = context("op");
+    const approved = await readRequest();
+    const created = await startReinspection(
+      approved,
+      reference.machine,
+      form,
+      p(),
+    );
+    expect(created.id).toBe(`reinspect__${rid}`);
+    expect(created.date).toBe("2026-11-04");
+    expect(created.inspectionKind).toBe("reinspection");
+    await expect(
+      startReinspection(approved, reference.machine, form, p()),
+    ).rejects.toThrow();
+    expect(
+      (await getDoc(doc(context("op"), "inspections", id))).data(),
+    ).toEqual(original);
+    expect(
+      (await getDoc(doc(context("op"), "inspectionSlots", slotKey))).data()
+        ?.inspectionId,
+    ).toBe(id);
+    expect(
+      (await getDoc(doc(context("op"), "reinspectionRequests", rid))).data()
+        ?.status,
+    ).toBe("Consumed");
+    expect(
+      (
+        await getDoc(doc(context("op"), "reinspectionAuditLogs", `${rid}_2`))
+      ).data()?.to,
+    ).toBe("Consumed");
+    const filled = { ...created, results: results as typeof created.results };
+    await saveDraft(filled, p(), form);
+    const loaded = {
+      ...(await getDoc(doc(context("op"), "inspections", created.id))).data(),
+      id: created.id,
+    } as typeof created;
+    await assertSucceeds(transition(loaded, "Submitted", p(), form));
+    expect(
+      (
+        await getDoc(
+          doc(
+            context("op"),
+            "inspectionSignatures",
+            `${created.id}_2_operator`,
+          ),
+        )
+      ).data()?.userId,
+    ).toBe("op");
+    await assertFails(
+      updateDoc(doc(context("admin"), "reinspectionAuditLogs", `${rid}_1`), {
+        reason: "แก้ย้อนหลัง",
+      }),
+    );
+    const all: Record<string, unknown[]> = {};
+    for (const name of collectionNames) {
+      const rows = await getDocs(
+        query(collection(context("admin"), name), limit(100)),
+      );
+      all[name] = rows.docs.map((d) => ({
+        id: d.id,
+        data: serializeValue(d.data(), (v) => v instanceof Timestamp),
+      }));
+    }
+    expect(() =>
+      validateBackup({
+        format: "factorycheck-backup",
+        version: 3,
+        projectId: "demo-factory-inspection",
+        exportedAt: new Date().toISOString(),
+        collections: all,
+      }),
+    ).not.toThrow();
+  });
+});

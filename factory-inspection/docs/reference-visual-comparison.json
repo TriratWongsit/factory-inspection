@@ -1,0 +1,48 @@
+[
+  {
+    "page": 1,
+    "dpi": 144,
+    "pixelDimensions": [
+      2016,
+      1224
+    ],
+    "differenceBoundingBoxPx": [
+      937,
+      216,
+      1952,
+      239
+    ],
+    "intentionalDataDifference": "month/year instead of dotted blank",
+    "maskedMonthBoxPx": [
+      936,
+      216,
+      1953,
+      245
+    ],
+    "changedPixelsOutsideMonth": 0,
+    "differenceOutsideMonthBoundingBoxPx": null
+  },
+  {
+    "page": 2,
+    "dpi": 144,
+    "pixelDimensions": [
+      2016,
+      1224
+    ],
+    "differenceBoundingBoxPx": [
+      937,
+      216,
+      1952,
+      239
+    ],
+    "intentionalDataDifference": "month/year instead of dotted blank",
+    "maskedMonthBoxPx": [
+      936,
+      216,
+      1953,
+      245
+    ],
+    "changedPixelsOutsideMonth": 0,
+    "differenceOutsideMonthBoundingBoxPx": null
+  }
+]

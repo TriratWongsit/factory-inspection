@@ -1,0 +1,75 @@
+{
+  "checkedAt": "2026-11-04T13:54:55.191Z",
+  "project": "machine-inspection-e3ab5",
+  "cloud": {
+    "machines": 1,
+    "templates": 1,
+    "profiles": 1,
+    "ready": 1,
+    "drafts": 0,
+    "mappingValidated": 1,
+    "allMachinePrintLinksVerified": true
+  },
+  "hosting": {
+    "http": 200,
+    "entry": "/assets/index-YvwUrMTN.js",
+    "publishedJavaScriptMatches": true,
+    "manualVerified": true
+  },
+  "tests": {
+    "unit": 67,
+    "firestoreEmulator": 37,
+    "lint": "passed",
+    "productionBuild": "passed"
+  },
+  "migration": {
+    "project": "machine-inspection-e3ab5",
+    "apply": true,
+    "templates": 1,
+    "profilesCreated": 1,
+    "machinesLinked": 1,
+    "sourcesCreated": 1,
+    "mappingsCreated": 0,
+    "ready": 1,
+    "printSetupRequired": 0,
+    "unchanged": 0,
+    "failed": [],
+    "checkedAt": "2026-11-04T09:51:28.499Z",
+    "writtenCollections": [
+      "printProfiles",
+      "importJobs",
+      "machines",
+      "importSources"
+    ],
+    "preservationVerified": true
+  },
+  "pdf": {
+    "checkedAt": "2026-11-04T09:49:24.285Z",
+    "robot": {
+      "status": "Ready",
+      "pageCount": 2,
+      "size": {
+        "width": 1008,
+        "height": 612
+      },
+      "changedRasterChannelsPerPage": [
+        0,
+        0
+      ],
+      "reference": "existing monthlyPdf using approved background",
+      "sourceRows": 52
+    },
+    "erector": {
+      "status": "Print Setup Required",
+      "items": 13,
+      "pageCount": 2,
+      "savedProfileRendersWithoutExcelUpload": true
+    },
+    "notes": [
+      "Robot before/after generated for the same system month; no checklist/result data changed",
+      "Erector is an unverified preview, not a production-ready print profile",
+      "Existing signed PDF and Excel regression suites are tested separately"
+    ]
+  },
+  "browserWizardQA": "Pending - browser tool reports disabled despite user enabling it"
+}

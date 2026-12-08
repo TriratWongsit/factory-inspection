@@ -1,0 +1,52 @@
+{
+  "checkedAt": "2026-11-05T02:25:50.015Z",
+  "project": "machine-inspection-e3ab5",
+  "webAndRulesDeployed": true,
+  "publishedAssetVerified": true,
+  "manualsVerified": true,
+  "entry": "/assets/index-Cshoi7g8.js",
+  "workerBundleVersion": 4,
+  "cloudWorkerVersion": 1,
+  "workerBundleSHA256": "fa627cf2acf086d16868d1b4ea902c879846b649146d715b4f10ff01af7a58e1",
+  "manifestSHA256": "306cffc562372397552c3de0287515f871d30b0df0df5e71bc0a951b552e9a35",
+  "rulesSHA256": "1201df20bb2e3135557dfc3d2f4c896de6c527394b6642763da1f5dcdaef268c",
+  "tests": {
+    "unit": 81,
+    "firestoreEmulator": 38,
+    "lint": "passed",
+    "productionBuild": "passed"
+  },
+  "roleRecipientCounts": {
+    "reviewer": 2,
+    "acknowledger": 1
+  },
+  "liveWorkflowEmailsTested": false,
+  "emailsSentThisTask": 0,
+  "legacyWorkflowEnabled": false,
+  "emergencyStop": false,
+  "effectiveWorkflowEnabled": false,
+  "changedLiveUsersOrAssignments": false,
+  "queueOrLogsDeleted": false,
+  "pending": [
+    "Update existing Apps Script Code.gs and manifest to Worker 4",
+    "Sender must authorize identitytoolkit OAuth scope once",
+    "Run notificationTick; verify workerVersion=4 and authLookupReady=true",
+    "Check real Inbox for X, normal (no message), Reviewed and Returned"
+  ],
+  "browserLimitation": "Browser tools report Local browser use disabled in Work settings; no repeated toggle requested",
+  "publishedAssets": [
+    {
+      "path": "/assets/index-Cshoi7g8.js",
+      "sha256": "e47923f03be8e75a8af8e3cbdec8f7f4cb1bdc076480eaa8c6ab833fb09a65ca"
+    },
+    {
+      "path": "/assets/Settings-yc0wiray.js",
+      "sha256": "caf0aeb9758fbb55da0d96eb9dc21029b8c01ca620e2b6127ac64fcf1ac5f2f1"
+    },
+    {
+      "path": "/assets/Users-BBwb1Y7C.js",
+      "sha256": "595f85903fd6ea2c0151ee291f6808bfd1bf61241f685a416c0c3347acc3fa84"
+    }
+  ],
+  "browserUiTested": false
+}

@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "bottling-dev",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--prefix", "factory-inspection-bottling", "vite", "factory-inspection-bottling", "--host", "127.0.0.1", "--port", "5188", "--strictPort", "--mode", "production"],
+      "port": 5188
+    }
+  ]
+}

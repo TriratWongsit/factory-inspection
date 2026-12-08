@@ -1,0 +1,60 @@
+{
+  "checkedAt": "2026-11-05T03:35:49.981Z",
+  "project": "machine-inspection-e3ab5",
+  "deployed": true,
+  "controlState": "ready",
+  "inspectionCount": 5,
+  "slotCount": 5,
+  "normalSlotsValidated": 5,
+  "conflicts": 0,
+  "reinspectionIndexReady": true,
+  "tests": {
+    "unit": 86,
+    "firestoreEmulator": 47,
+    "lint": "passed",
+    "productionBuild": "passed",
+    "legacyIdSigning": "passed"
+  },
+  "rulesSHA256": "017a3918664d6fb95f02e9393680cee1a4fc687305ea87f677f49348c1897348",
+  "publishedAssets": [
+    {
+      "path": "/assets/index-DJfik4z6.js",
+      "sha256": "c0c88b8fca1f94c4ecfaf23b11f236c79399b6c2e1e64e4e28c77816ef6a3cc4"
+    },
+    {
+      "path": "/assets/Inspection-Boz2dn9v.js",
+      "sha256": "f05ee5a51277b4f30309ca9ee795756a20ff69bccb8ccdbf9cd51ef9bdbb759c"
+    },
+    {
+      "path": "/assets/Reinspections-CF-qrXv5.js",
+      "sha256": "1d640f730ce4440ed3d1624ac8987be21e40d9cdf900b2601c80e61ce4d02cba"
+    },
+    {
+      "path": "/assets/Reports-gp3ofAmp.js",
+      "sha256": "24f75f1cbc6b3909e300d34add75e9afd0a9baac049929e9cebf728367c3b2a9"
+    },
+    {
+      "path": "/assets/Settings-J92XmeTR.js",
+      "sha256": "4d0c3238583b712b6df637ca44dd5cccd74cce742249a42a4c88850b02018bd3"
+    }
+  ],
+  "manualVerified": true,
+  "migration": {
+    "checkedAt": "2026-11-05T03:31:22.737Z",
+    "project": "machine-inspection-e3ab5",
+    "apply": true,
+    "inspectionCount": 5,
+    "slots": 5,
+    "conflicts": [],
+    "errors": [],
+    "originalInspectionsChanged": 0,
+    "signaturesChanged": 0,
+    "auditLogsChanged": 0,
+    "slotsCreated": 5,
+    "originalUpdateTimesVerified": true,
+    "ready": true
+  },
+  "liveInspectionDataWrittenByVerification": false,
+  "liveEmailsSentByVerification": false,
+  "browserAndPhysicalDeviceTesting": false
+}

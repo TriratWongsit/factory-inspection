@@ -1,0 +1,158 @@
+import { sameChecklist } from "./checklist-identity";
+import {
+  documentMapping,
+  sourceSignatureMapping,
+  sheetGeometry,
+} from "./document-mapping";
+import reference from "../data/reference.json";
+import type { Machine, TemplateVersion } from "../types";
+import type {
+  PrintProfile,
+  SourceLayout,
+  SourceStyle,
+} from "../types/print-profile";
+export const defaultStyle = (): SourceStyle => ({
+  font: "Angsana New",
+  size: 12,
+  bold: false,
+  italic: false,
+  horizontal: "left",
+  vertical: "center",
+  wrap: true,
+  borders: [0, 0, 0, 0],
+  fill: "",
+});
+export function matchesRobot(t: TemplateVersion, machine?: Machine) {
+  const r = reference.template;
+  return (
+    t.machineId === r.machineId &&
+    t.sourceHash === r.sourceHash &&
+    t.sheetName === r.sheetName &&
+    t.formCode === r.formCode &&
+    t.company === r.company &&
+    t.frequency === r.frequency &&
+    sameChecklist(t.items, r.items) &&
+    (!machine ||
+      (machine.name === reference.machine.name &&
+        machine.department === reference.machine.department))
+  );
+}
+export function buildPrintProfile(
+  t: TemplateVersion,
+  machine?: Machine,
+  layout?: SourceLayout,
+): PrintProfile {
+  const ready = matchesRobot(t, machine);
+  const fallback: SourceLayout = {
+    format: 1,
+    sheetName: t.sheetName,
+    sheets: [{ name: t.sheetName, hidden: 0 }],
+    range: "A1:F" + (t.items.length + 2),
+    printArea: "",
+    rows: Array.from({ length: t.items.length + 2 }, (_, index) => ({
+      index,
+      height: 42,
+      hidden: false,
+    })),
+    columns: [30, 110, 220, 240, 35, 40].map((width, index) => ({
+      index,
+      width,
+      hidden: false,
+    })),
+    merges: [],
+    cells: t.items.flatMap((item, i) =>
+      [
+        item.order,
+        item.title,
+        item.method,
+        item.standard,
+        item.cilt,
+        item.minutes,
+      ].map((v, c) => ({
+        address: String.fromCharCode(65 + c) + String(i + 2),
+        text: String(v),
+        formula: "",
+        style: 0,
+      })),
+    ),
+    styles: [defaultStyle()],
+    pageSetup: {
+      paperSize: 5,
+      scale: 100,
+      fitWidth: 1,
+      fitHeight: 0,
+      landscape: true,
+      breaks: [],
+      margins: [],
+    },
+    signatureCandidates: [],
+    warnings: [
+      "ไม่พบภาพรวม Excel ที่จัดเก็บไว้ แสดงข้อมูลรายการเดิมเป็นฉบับรอตรวจเท่านั้น",
+    ],
+    rawStyles: "",
+    offsetX: 12,
+    offsetY: 30,
+  };
+  const selected = layout ? structuredClone(layout) : fallback;
+  let automatic = false;
+  if (layout) {
+    if (ready) {
+      selected.features = [];
+      selected.shapes = [];
+    }
+    selected.mapping = documentMapping(selected, t);
+    if (!ready) {
+      let scale = selected.pageSetup.scale;
+      try {
+        scale = sheetGeometry(selected).scale * 100;
+      } catch (e) {
+        selected.mapping.issues.push((e as Error).message);
+      }
+      if (Math.abs(scale - selected.pageSetup.scale) > 0.1)
+        selected.formatNotes = [
+          ...(selected.formatNotes || []),
+          `ตั้ง Print Scale อัตโนมัติ ${scale.toFixed(2)}% (ต้นฉบับ ${selected.pageSetup.scale}%) เพื่อรักษา Page Break และไม่แยกท้ายแบบฟอร์ม ต้องตรวจ Preview ก่อนยืนยัน`,
+        ];
+    }
+    if (!ready && !selected.mapping.issues.length) {
+      try {
+        sourceSignatureMapping(t, selected);
+        automatic = true;
+      } catch (e) {
+        selected.mapping.issues.push(String((e as Error).message));
+      }
+    }
+  }
+  const layoutJson = JSON.stringify(selected);
+  if (new TextEncoder().encode(layoutJson).byteLength > 700000)
+    throw Error(
+      "ข้อมูลรูปแบบเกิน 700 KB ไม่ได้บันทึกข้อมูลบางส่วน กรุณาลดขอบเขตแบบฟอร์ม",
+    );
+  return {
+    id: t.id,
+    templateVersionId: t.id,
+    sourceHash: t.sourceHash,
+    sourceFile: t.sourceFile,
+    sheetName: t.sheetName,
+    status: ready || automatic ? "Ready" : "Print Setup Required",
+    renderer: ready ? "robot-ma07" : automatic ? "source-sheet" : "excel-draft",
+    layoutJson,
+  };
+}
+export function profileLayout(p: PrintProfile): SourceLayout {
+  const l = JSON.parse(p.layoutJson) as SourceLayout;
+  if (
+    l.format !== 1 ||
+    !Array.isArray(l.cells) ||
+    !Array.isArray(l.styles) ||
+    !Array.isArray(l.rows) ||
+    !Array.isArray(l.columns) ||
+    l.rows.length > 1001 ||
+    l.columns.length > 101 ||
+    l.cells.length > 100000 ||
+    !Number.isFinite(l.offsetX) ||
+    !Number.isFinite(l.offsetY)
+  )
+    throw Error("โครงสร้าง Print Profile ไม่ถูกต้อง");
+  return l;
+}

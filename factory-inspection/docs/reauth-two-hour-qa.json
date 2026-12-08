@@ -1,0 +1,28 @@
+{
+  "checkedAt": "2026-11-04T08:42:45.036Z",
+  "project": "machine-inspection-e3ab5",
+  "authenticationWindowSeconds": 7200,
+  "safetyMarginSeconds": 10,
+  "popupSingleFlight": true,
+  "authTimeCheckedAfterReauthentication": true,
+  "tests": {
+    "unit": 61,
+    "firestoreIntegration": 32,
+    "lint": "passed",
+    "productionBuild": "passed"
+  },
+  "deployment": {
+    "firestoreRules": "released",
+    "hosting": "released",
+    "entry": "/assets/index-bpVA4_2D.js",
+    "publishedAssetHashMatches": true,
+    "publicGuideVerified": true
+  },
+  "rulesSha256": "a7ac124981bb0637a22075f375a4a97557e72897de23ad81c95edca726263b21",
+  "googleBrowserAcceptance": "Pending user testing, as requested; no live Google popup test claimed",
+  "preserved": [
+    "Firestore Auth/role checks",
+    "Atomic signature snapshot and audit",
+    "Draft on popup cancellation"
+  ]
+}

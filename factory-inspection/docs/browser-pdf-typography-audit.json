@@ -1,0 +1,80 @@
+{
+  "file": "output/pdf/factory-inspection-f14.pdf",
+  "sha256": "058cd9ecba8673c38840fe36c18143bb6c4e196fd9d3c72144da6ba0baff224b",
+  "pages": [
+    {
+      "page": 1,
+      "widthPt": 1008,
+      "heightPt": 612,
+      "F14Landscape": true,
+      "fontsAndEffectiveSizesPt": [
+        [
+          "AngsanaNew",
+          12.0
+        ],
+        [
+          "AngsanaNew",
+          14.0
+        ],
+        [
+          "AngsanaNew",
+          16.0
+        ],
+        [
+          "AngsanaNew-Bold",
+          14.0
+        ]
+      ],
+      "unexpectedFonts": [],
+      "header14Pt": true,
+      "records12PtSample": true,
+      "allCellBlocksVerticallyMiddle": true,
+      "withinMargins": true,
+      "timeHeaderExactlyTwoLines": true,
+      "monthHeaderSingleLine": true,
+      "extraFooterFound": false,
+      "nonBlank": true
+    },
+    {
+      "page": 2,
+      "widthPt": 1008,
+      "heightPt": 612,
+      "F14Landscape": true,
+      "fontsAndEffectiveSizesPt": [
+        [
+          "AngsanaNew",
+          12.0
+        ],
+        [
+          "AngsanaNew",
+          14.0
+        ],
+        [
+          "AngsanaNew",
+          16.0
+        ],
+        [
+          "AngsanaNew-Bold",
+          14.0
+        ],
+        [
+          "AngsanaNew-Bold",
+          16.0
+        ]
+      ],
+      "unexpectedFonts": [],
+      "header14Pt": true,
+      "records12PtSample": true,
+      "allCellBlocksVerticallyMiddle": true,
+      "withinMargins": true,
+      "timeHeaderExactlyTwoLines": true,
+      "monthHeaderSingleLine": true,
+      "extraFooterFound": false,
+      "nonBlank": true
+    }
+  ],
+  "templateLayoutContentVerified": true,
+  "automatedSamplePass": true,
+  "requiresFullVisualAndPhysicalPrintAcceptance": true,
+  "note": "Actual PDF point sizes checked; cell centering and margins checked from the matching layout validation. Physical printer/driver acceptance is still required."
+}

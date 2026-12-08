@@ -1,0 +1,18 @@
+{
+  "robot-ma07": {
+    "name": "F14 (Legal 8.5×14 in)",
+    "width": 1008,
+    "height": 612,
+    "orientation": "landscape",
+    "coordinateOrigin": "top-left",
+    "tableBounds": {
+      "left": 12.84,
+      "top": 107.64,
+      "right": 977.04
+    },
+    "headerSizePt": 9.593625,
+    "recordsSizePt": 8.274525,
+    "gridThicknessPt": 0.72,
+    "green": "#92D050"
+  }
+}

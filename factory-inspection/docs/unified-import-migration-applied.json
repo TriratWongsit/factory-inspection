@@ -1,0 +1,21 @@
+{
+  "project": "machine-inspection-e3ab5",
+  "apply": true,
+  "templates": 1,
+  "profilesCreated": 1,
+  "machinesLinked": 1,
+  "sourcesCreated": 1,
+  "mappingsCreated": 0,
+  "ready": 1,
+  "printSetupRequired": 0,
+  "unchanged": 0,
+  "failed": [],
+  "checkedAt": "2026-11-04T09:51:28.499Z",
+  "writtenCollections": [
+    "printProfiles",
+    "importJobs",
+    "machines",
+    "importSources"
+  ],
+  "preservationVerified": true
+}

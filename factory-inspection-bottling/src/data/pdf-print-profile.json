@@ -1,0 +1,100 @@
+{
+  "status": "verified",
+  "family": "Angsana New",
+  "headerSizePt": 9.593625,
+  "recordsSizePt": 8.274525,
+  "printScale": 1,
+  "licenseReviewed": true,
+  "sourceHash": "3287d40c70266db1c4916f58c6b784a87cdf985aa915c31ad3afa9645928373e",
+  "templateSha256": "2589c4988ebab931b1877a834ab29ecf6985785cff93af0ca21e9f2dbf2cc9ea",
+  "validationReportSha256": "1d873cc2c2b0a43e8ed47f99923f5d6f9cc48cdf46490fc9daa48ef669b44995",
+  "paper": {
+    "name": "F14 (Legal 8.5×14 in)",
+    "width": 1008,
+    "height": 612,
+    "orientation": "landscape",
+    "coordinateOrigin": "top-left",
+    "tableBounds": {
+      "left": 12.84,
+      "top": 107.64,
+      "right": 977.04
+    },
+    "headerSizePt": 9.593625,
+    "recordsSizePt": 8.274525,
+    "gridThicknessPt": 0.72,
+    "green": "#92D050",
+    "scale": 1,
+    "offsetX": 0,
+    "offsetY": 0
+  },
+  "layoutSha256": "558effd9998bebe683f0dcdab59e4704eb33e5e2165f6038fea967cc725bdb09",
+  "referenceSha256": "f8a1483b23b724722072d35cae22bc75853b524d2b6c68492fcc49795e6eb9db",
+  "referenceFontFamilies": [
+    "Angsana New",
+    "Calibri",
+    "Tahoma"
+  ],
+  "referenceFontPrograms": [
+    {
+      "page": 1,
+      "resource": "/F1",
+      "family": "Angsana New",
+      "style": "Bold",
+      "sha256": "ba8a975bc157960f218b406b5d9772ffa58daf12e745f01d418758e0b10f5fc7"
+    },
+    {
+      "page": 1,
+      "resource": "/F2",
+      "family": "Angsana New",
+      "style": "Regular",
+      "sha256": "bc3102b4545a6cea4c517a2b8f9460a91e06738d26da07aeaf1a9df22d7cbb3a"
+    },
+    {
+      "page": 1,
+      "resource": "/F3",
+      "family": "Calibri",
+      "style": "Regular",
+      "sha256": "c36ef4f19fd3f844ed628f60a1a212cecb9d93c96a329ca79d50d51ca7df57ac"
+    },
+    {
+      "page": 1,
+      "resource": "/F4",
+      "family": "Tahoma",
+      "style": "Regular",
+      "sha256": "0225f97c6f4573456f195ac320b20f6e62813270bee38b8281526d26e201686d"
+    },
+    {
+      "page": 2,
+      "resource": "/F1",
+      "family": "Angsana New",
+      "style": "Bold",
+      "sha256": "ba8a975bc157960f218b406b5d9772ffa58daf12e745f01d418758e0b10f5fc7"
+    },
+    {
+      "page": 2,
+      "resource": "/F2",
+      "family": "Angsana New",
+      "style": "Regular",
+      "sha256": "bc3102b4545a6cea4c517a2b8f9460a91e06738d26da07aeaf1a9df22d7cbb3a"
+    },
+    {
+      "page": 2,
+      "resource": "/F3",
+      "family": "Calibri",
+      "style": "Regular",
+      "sha256": "c36ef4f19fd3f844ed628f60a1a212cecb9d93c96a329ca79d50d51ca7df57ac"
+    },
+    {
+      "page": 2,
+      "resource": "/F4",
+      "family": "Tahoma",
+      "style": "Regular",
+      "sha256": "0225f97c6f4573456f195ac320b20f6e62813270bee38b8281526d26e201686d"
+    }
+  ],
+  "fontProgramSha256": {
+    "regular": "acf4260b38a04d74972b69d63b7e7f92c86985b977c59b9f24a4a08e0f93c17b",
+    "bold": "4ad31e0b088f9deab4d5044afb37b1543246f0f2107e648b1de4ca03e58b9237"
+  },
+  "sizeBasis": "effective PDF points measured from reference; applied once"
+}

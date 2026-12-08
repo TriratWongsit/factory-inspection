@@ -1,0 +1,4250 @@
+{
+  "source": "../MA-02/MA-07 Robot ป้อนกล่อง.xls",
+  "sourceHash": "3287d40c70266db1c4916f58c6b784a87cdf985aa915c31ad3afa9645928373e",
+  "sheet": "Robot ป้อนกล่อง",
+  "fonts": {
+    "0": {
+      "family": "Cordia New",
+      "sizePt": 14,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 32767
+    },
+    "1": {
+      "family": "Tahoma",
+      "sizePt": 11,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 8
+    },
+    "2": {
+      "family": "Tahoma",
+      "sizePt": 11,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 8
+    },
+    "3": {
+      "family": "Tahoma",
+      "sizePt": 11,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 8
+    },
+    "5": {
+      "family": "Angsana New",
+      "sizePt": 16,
+      "bold": true,
+      "italic": false,
+      "colorIndex": 32767
+    },
+    "6": {
+      "family": "Angsana New",
+      "sizePt": 14,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 32767
+    },
+    "7": {
+      "family": "Angsana New",
+      "sizePt": 14,
+      "bold": true,
+      "italic": false,
+      "colorIndex": 32767
+    },
+    "8": {
+      "family": "Angsana New",
+      "sizePt": 16,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 32767
+    },
+    "9": {
+      "family": "Arial",
+      "sizePt": 10,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 32767
+    },
+    "10": {
+      "family": "Angsana New",
+      "sizePt": 12,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 32767
+    },
+    "11": {
+      "family": "Cordia New",
+      "sizePt": 14,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 32767
+    },
+    "12": {
+      "family": "Angsana New",
+      "sizePt": 16,
+      "bold": true,
+      "italic": false,
+      "colorIndex": 10
+    },
+    "13": {
+      "family": "Angsana New",
+      "sizePt": 16,
+      "bold": true,
+      "italic": false,
+      "colorIndex": 30
+    },
+    "14": {
+      "family": "Angsana New",
+      "sizePt": 14,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 23
+    },
+    "15": {
+      "family": "Angsana New",
+      "sizePt": 14,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 23
+    },
+    "16": {
+      "family": "Angsana New",
+      "sizePt": 14,
+      "bold": true,
+      "italic": false,
+      "colorIndex": 10
+    },
+    "17": {
+      "family": "Angsana New",
+      "sizePt": 14,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 8
+    },
+    "18": {
+      "family": "Angsana New",
+      "sizePt": 12,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 8
+    },
+    "19": {
+      "family": "Calibri",
+      "sizePt": 11,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 8
+    },
+    "20": {
+      "family": "Calibri",
+      "sizePt": 11,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 9
+    },
+    "21": {
+      "family": "Calibri",
+      "sizePt": 11,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 20
+    },
+    "22": {
+      "family": "Calibri",
+      "sizePt": 11,
+      "bold": true,
+      "italic": false,
+      "colorIndex": 52
+    },
+    "23": {
+      "family": "Calibri",
+      "sizePt": 11,
+      "bold": true,
+      "italic": false,
+      "colorIndex": 9
+    },
+    "24": {
+      "family": "Calibri",
+      "sizePt": 11,
+      "bold": false,
+      "italic": true,
+      "colorIndex": 23
+    },
+    "25": {
+      "family": "Calibri",
+      "sizePt": 11,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 17
+    },
+    "26": {
+      "family": "Calibri",
+      "sizePt": 15,
+      "bold": true,
+      "italic": false,
+      "colorIndex": 54
+    },
+    "27": {
+      "family": "Calibri",
+      "sizePt": 13,
+      "bold": true,
+      "italic": false,
+      "colorIndex": 54
+    },
+    "28": {
+      "family": "Calibri",
+      "sizePt": 11,
+      "bold": true,
+      "italic": false,
+      "colorIndex": 54
+    },
+    "29": {
+      "family": "Calibri",
+      "sizePt": 11,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 62
+    },
+    "30": {
+      "family": "Calibri",
+      "sizePt": 11,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 52
+    },
+    "31": {
+      "family": "Calibri",
+      "sizePt": 11,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 60
+    },
+    "32": {
+      "family": "Tahoma",
+      "sizePt": 11,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 8
+    },
+    "33": {
+      "family": "Calibri",
+      "sizePt": 11,
+      "bold": true,
+      "italic": false,
+      "colorIndex": 63
+    },
+    "34": {
+      "family": "Calibri Light",
+      "sizePt": 18,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 54
+    },
+    "35": {
+      "family": "Calibri",
+      "sizePt": 11,
+      "bold": true,
+      "italic": false,
+      "colorIndex": 8
+    },
+    "36": {
+      "family": "Calibri",
+      "sizePt": 11,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 10
+    },
+    "37": {
+      "family": "Angsana New",
+      "sizePt": 14,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 23
+    },
+    "38": {
+      "family": "Angsana New",
+      "sizePt": 14,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 10
+    },
+    "39": {
+      "family": "Angsana New",
+      "sizePt": 14,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 8
+    },
+    "40": {
+      "family": "Angsana New",
+      "sizePt": 12,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 8
+    },
+    "41": {
+      "family": "Angsana New",
+      "sizePt": 18,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 8
+    },
+    "42": {
+      "family": "Cordia New",
+      "sizePt": 14,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 8
+    },
+    "43": {
+      "family": "Cordia New",
+      "sizePt": 14,
+      "bold": true,
+      "italic": false,
+      "colorIndex": 8
+    },
+    "44": {
+      "family": "Calibri",
+      "sizePt": 14,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 8
+    },
+    "45": {
+      "family": "Tahoma",
+      "sizePt": 14,
+      "bold": false,
+      "italic": false,
+      "colorIndex": 8
+    }
+  },
+  "headerTargetPt": 14,
+  "recordsTargetPt": 12,
+  "cells": [
+    {
+      "cell": "A1",
+      "value": "บริษัท  ธนภักดี   จำกัด",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A2",
+      "value": "รายงานบันทึกการตรวจสอบสภาพเครื่องจักร/อุปกรณ์/ยานพาหนะ/เครื่องใช้ไฟฟ้าสำนักงานประจำวัน (ช่าง)",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A3",
+      "value": "ประเภทเครื่องจักร/อุปกรณ์/ยานพาหนะ/เครื่องใช้ไฟฟ้าสำนักงาน....Robot ป้อนกล่อง......  รหัสทรัพย์สิน......TD-1900000920......",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A4",
+      "value": "                   กลุ่มงาน เครื่องจักรบรรจุสุรา  ส่วนผลิต",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A5",
+      "value": "ลำดับที่",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "B5",
+      "value": "รายการตรวจเช็ค",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "C5",
+      "value": "วิธีการตรวจเช็ค / ทำงาน",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D5",
+      "value": "เกณฑ์มาตรฐาน",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "E5",
+      "value": "ประเภท",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "F5",
+      "value": "เวลาที่ควรใช้ (นาที)",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "G5",
+      "value": "ประจำเดือน……………………………พ.ศ.………….",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "E6",
+      "value": "C I L T",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "G6",
+      "value": 1,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "H6",
+      "value": 2,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "I6",
+      "value": 3,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "J6",
+      "value": 4,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "K6",
+      "value": 5,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "L6",
+      "value": 6,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "M6",
+      "value": 7,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "N6",
+      "value": 8,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "O6",
+      "value": 9,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "P6",
+      "value": 10,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "Q6",
+      "value": 11,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "R6",
+      "value": 12,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "S6",
+      "value": 13,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "T6",
+      "value": 14,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "U6",
+      "value": 15,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "V6",
+      "value": 16,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "W6",
+      "value": 17,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "X6",
+      "value": 18,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "Y6",
+      "value": 19,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "Z6",
+      "value": 20,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AA6",
+      "value": 21,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AB6",
+      "value": 22,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AC6",
+      "value": 23,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AD6",
+      "value": 24,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AE6",
+      "value": 25,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AF6",
+      "value": 26,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AG6",
+      "value": 27,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AH6",
+      "value": 28,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AI6",
+      "value": 29,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AJ6",
+      "value": 30,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AK6",
+      "value": 31,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A7",
+      "value": "ก่อนเริ่มงาน (เครื่องหยุด)",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "center",
+        "vertical": "top",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A8",
+      "value": 1,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "B8",
+      "value": "ปุ่มกด Start , Stop , Emergency , แม่เหล็กนิรภัย",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "C8",
+      "value": "-ดูว่าปุ่มกด Start ,Stop ,Emergency ,แม่เหล็กประตูนิรภัย ชำรุดแตกหัก/ปิดสนิท พร้อมใช้งานหรือไม่",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "general",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D8",
+      "value": "-ปุ่มกด Start ,Stop ,Emergency ,แม่เหล็กประตูนิรภัย ต้องไม่ชำรุดแตกหัก และปิดสนิท พร้อมใช้งานทั้งหมด  3 ประตู",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "general",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "E8",
+      "value": "I",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 18,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 41,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "F8",
+      "value": "2",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A9",
+      "value": 2,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "B9",
+      "value": "โซลินอยด์วาล์ว /\nสายลม/ข้อต่อลม/จุดต่อ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "C9",
+      "value": "-ดูว่าโซลินอยด์วาล์ว / สายลม / ข้อต่อลม / จุดต่อ \nมีลมรั่วซึม ชำรุดแตกหักหรือไม่",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D9",
+      "value": "-โซลินอยด์วาล์ว / สายลม / ข้อต่อลม / จุดต่อ \nต้องไม่มีลมรั่วซึม อุปกรณ์ต้องไม่ชำรุดสึกหรอ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "E9",
+      "value": "I",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 18,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 41,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "F9",
+      "value": "2",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A10",
+      "value": "3",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "B10",
+      "value": "กระบอกลมสวิงข้าง (R-L)\nกระบอกลมหนีบกล่อง (R-L)",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "C10",
+      "value": "ดูว่ากระบอกลม น๊อตยึดฐาน มีการหลวมคลอน แกนชำรุดคดงอหรือไม่ และมีลมรั่วซึมหรือไม่",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "general",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D10",
+      "value": "กระบอกลมและน๊อตยึด ต้องแน่นไม่หลวมคลอน ไม่ชำรุด\n แกนต้องไม่คดงอ ต้องไม่มีลมรั่วซึมหรือเสียงลมรั่ว",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "general",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "E10",
+      "value": "I ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 18,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 41,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "F10",
+      "value": "2",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A11",
+      "value": "4",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "B11",
+      "value": "มอเตอร์แวคคั่ม และ\nท่อแวคคั่ม",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "C11",
+      "value": "-ดูว่ามอเตอร์แวคคั่ม และท่อแวคคั่ม มีเสียงดังผิด\nปกติหรือไม่  ท่อแวคคั่มมีรอยฉีกขาด ชำรุดหรือไม่",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "general",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D11",
+      "value": "-มอเตอร์แวคคั่ม และท่อแวคคั่ม ต้องไม่มีเสียงดังผิด\nปกติ ไม่สั่นคลอน ท่อแวคคั่มต้องไม่มีรอยฉีกขาด ดูดกล่องได้",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "general",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "E11",
+      "value": "I",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 18,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 41,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "F11",
+      "value": "2",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A12",
+      "value": "5",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "B12",
+      "value": "Sensorวัดระยะ 4 ตัว\nกล้อง/แฟลต",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "C12",
+      "value": "-ดูว่า Sensor วัดระยะ 4 ตัว มี LED ติด , สายไฟขาด\nหรือไม่  กล้อง/แฟลต มีรอยแตกร้าวชำรุดหรือไม่",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D12",
+      "value": "-Sensor วัดระยะ 4 ตัว ต้องมีไฟ LED ติดตามสภาะการทำงานปกติ , สายไฟไม่มีรอยขาด กล้อง/แฟลตไม่มีรอยแตกร้าว",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "E12",
+      "value": "I",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 18,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 41,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "F12",
+      "value": "2",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A13",
+      "value": "6",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "B13",
+      "value": "ชุดหัวดูด/ยางดูดกล่อง\nแผ่นสลิปบนพาเลท",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "C13",
+      "value": "-ดูว่าชุดหัวดูด/ยางดูดกล่อง ชำรุดฉีกขาด คดงอ\nหลวมคลอนหรือไม่  แผ่นสลิปมีรอยบุบหรือไม่",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D13",
+      "value": "-ชุดหัวดูด/ยางดูดกล่อง ต้องไม่ชำรุดฉีกขาด คดงอ\nแกน/น๊อตยึดต้องแน่น  แผ่นสลิปเบี้ยวผิดรูป",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "E13",
+      "value": "I",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 18,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 41,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "F13",
+      "value": "2",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A14",
+      "value": "7",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "B14",
+      "value": "ท่อเฟล็กซ์หุ้มสายไฟ /\nหุ้มท่อลม",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "C14",
+      "value": "-ดูว่าท่อเฟล็กซ์ที่หุ้มสายไฟหรือหุ้มท่อลม ชำรุดฉีกขาดหรือหุ้มไม่สนิทหรือไม่",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D14",
+      "value": "-ท่อเฟล็กซ์ที่หุ้มสายไฟหรือหุ้มท่อลม ต้องไม่ชำรุดฉีกขาด\nหุ้มสนิทและไม่มีสายลม/สายไฟโผล่ยื่นเลยออกมาจากเฟล็กซ์",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "E14",
+      "value": "I",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 18,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 41,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "F14",
+      "value": "2",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A15",
+      "value": "ระหว่างเครื่องทำงาน (เครื่องวิ่ง)",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A16",
+      "value": "8",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "B16",
+      "value": "โซลินอยด์วาล์ว / ข้อต่อลม\nกระบอกลม / ท่อลม",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "C16",
+      "value": "-ดูและฟังเสียงว่ามีลมรั่วซึมจาก โซลินอยด์วาล์ว / \nข้อต่อลม / กระบอกลม / ท่อลม หรือไม่",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D16",
+      "value": "-จังหวะที่ Robot ทำงานต้องไม่มีเสียงลมรั่วซึมจาก โซลินอยด์วาล์ว / ข้อต่อลม / กระบอกลม / ท่อลม หรือไม่",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "E16",
+      "value": "I",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 18,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 41,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "F16",
+      "value": "5",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A17",
+      "value": "9",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "B17",
+      "value": "ชุดตัดเชือกมัดกล่อง",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "C17",
+      "value": "-ดูว่าชุดตัดเชือกมัดกล่อง มีการโยกคลอน สามารถตัดเชือกขาดได้หรือไม่  มีเสียงดังผิดปกติหรือไม่",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D17",
+      "value": "-จังหวะการตัดเชือกมัดกล่อง ต้องไม่โยกคลอน สามารถตัดเชือกที่มัดกล่องขาดได้ และไม่มีเสียงดังผิดปกติ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "E17",
+      "value": "I",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 18,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 41,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "F17",
+      "value": "2",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A18",
+      "value": "10",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "B18",
+      "value": "ชุด Belt ดึงเก็บเชือก",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "C18",
+      "value": "-ดูว่าชุด Belt ดึงชำรุดฉีกขาดหรือไม่\n-มอเตอร์หมุนทำงานมีเสียงดังผิดปกติหรือไม่",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D18",
+      "value": "-ชุด Belt ดึงเชือก ต้องไม่ชำรุดฉีกขาด\n-มอเตอร์หมุนทำงาน ต้องไม่มีเสียงดังผิดปกติ ไม่สั่นคลอน",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "E18",
+      "value": "I",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 18,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 41,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "F18",
+      "value": "2",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A19",
+      "value": "11",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "B19",
+      "value": "Sensor Stacking pallet / Sensor Safety Door",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "C19",
+      "value": "-ดูว่า Sensor Stacking pallet / Sensor Safety Door\nชำรุด หรือ มีไฟโชว์สถานะการทำงานปกติหรือไม่",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D19",
+      "value": "-Sensor Stacking pallet / Sensor Safety Door ต้องไม่บิดเบี้ยวจากตำแหน่งปกติ ไม่ชำรุด ต้องมีไฟโชว์สถานะการทำงานตามปกติ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "E19",
+      "value": "I",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 18,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 41,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "F19",
+      "value": "2",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A20",
+      "value": "/  หมายถึง สภาพเครื่องจักรปกติเป็นไปตามเกณฑ์มาตรฐานที่กำหนด",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D20",
+      "value": "เจ้าหน้าที่(ผู้รับผิดชอบ) ____________________",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A21",
+      "value": "X หมายถึง สภาพเครื่องจักรไม่เป็นไปตามเกณฑ์มาตรฐานที่กำหนด",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D21",
+      "value": "ผู้รับผิดชอบงาน(ผู้ตรวจสอบ) _______________",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "F21",
+      "value": "ผู้ปฏิบัติ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A22",
+      "value": "ต้องมีการระบุความผิดปกติในช่องหมายเหตุด้วย",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D22",
+      "value": "ผู้รับผิดชอบงานส่วน(รับทราบ) ______________",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "F22",
+      "value": "ผู้ตรวจสอบ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A23",
+      "value": "รายการความผิดปกติของเครื่องจักร/อุปกรณ์/ยานพาหนะ/เครื่องใช้ไฟฟ้าสำนักงาน",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "G23",
+      "value": "หมายเหตุ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 16,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 8,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A24",
+      "value": "   ลำดับที่ ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "B24",
+      "value": "หัวข้อการตรวจสอบ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "C24",
+      "value": "สาเหตุที่ขัดข้อง",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A26",
+      "value": "หมายเหตุ ระบุเวลาในการทำความสะอาด/ตรวจสอบ/หล่อลื่น เฉพาะประเภทเครื่องจักรเท่านั้น ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "left",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A27",
+      "value": "วันที่มีผลบังคับใช้ วันที่ 1 กรกฎาคม 2562",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 10
+      },
+      "alignment": {
+        "fontIndex": 38,
+        "horizontal": "general",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AC27",
+      "value": "OSP-FM-MA-07/00",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 10
+      },
+      "alignment": {
+        "fontIndex": 38,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A28",
+      "value": "บริษัท  ธนภักดี   จำกัด",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A29",
+      "value": "รายงานบันทึกการตรวจสอบสภาพเครื่องจักร/อุปกรณ์/ยานพาหนะ/เครื่องใช้ไฟฟ้าสำนักงานประจำวัน (ช่าง)",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A30",
+      "value": "ประเภทเครื่องจักร/อุปกรณ์/ยานพาหนะ/เครื่องใช้ไฟฟ้าสำนักงาน....Robot ป้อนกล่อง......  รหัสทรัพย์สิน......TD-1900000920......",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A31",
+      "value": "                   กลุ่มงาน เครื่องจักรบรรจุสุรา  ส่วนผลิต",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A32",
+      "value": "ลำดับที่",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "B32",
+      "value": "รายการตรวจเช็ค",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "C32",
+      "value": "วิธีการตรวจเช็ค / ทำงาน",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D32",
+      "value": "เกณฑ์มาตรฐาน",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "E32",
+      "value": "ประเภท",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "F32",
+      "value": "เวลาที่ควรใช้ (นาที)",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "G32",
+      "value": "ประจำเดือน……………………………พ.ศ.………….",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "E33",
+      "value": "C I L T",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "G33",
+      "value": 1,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "H33",
+      "value": 2,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "I33",
+      "value": 3,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "J33",
+      "value": 4,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "K33",
+      "value": 5,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "L33",
+      "value": 6,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "M33",
+      "value": 7,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "N33",
+      "value": 8,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "O33",
+      "value": 9,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "P33",
+      "value": 10,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "Q33",
+      "value": 11,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "R33",
+      "value": 12,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "S33",
+      "value": 13,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "T33",
+      "value": 14,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "U33",
+      "value": 15,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "V33",
+      "value": 16,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "W33",
+      "value": 17,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "X33",
+      "value": 18,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "Y33",
+      "value": 19,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "Z33",
+      "value": 20,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AA33",
+      "value": 21,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AB33",
+      "value": 22,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AC33",
+      "value": 23,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AD33",
+      "value": 24,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AE33",
+      "value": 25,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AF33",
+      "value": 26,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AG33",
+      "value": 27,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AH33",
+      "value": 28,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AI33",
+      "value": 29,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AJ33",
+      "value": 30,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AK33",
+      "value": 31,
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A34",
+      "value": "หลังหยุดเครื่อง (เครื่องหยุด)",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A35",
+      "value": "12",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "B35",
+      "value": "ตำแหน่งแขน Robot ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "C35",
+      "value": "-ดูว่าตำแหน่งแขน Robot อยู่ในตำแหน่ง HOME \nหรือไม่  ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D35",
+      "value": "-ตำแหน่งแขน Robot ต้องกลับอยู่ในตำแหน่ง HOME \nไม่หยุดทำงานค้างในจังหวะ/ท่าทางอื่นๆ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "E35",
+      "value": "I",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 18,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 41,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "F35",
+      "value": "2",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A36",
+      "value": "13",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "B36",
+      "value": "วาล์วลม / มอเตอร์แวคคั่ม",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "C36",
+      "value": "-ดูว่าวาล์วลม / มอเตอร์แวคคั่ม ปิดสนิท และมีลมรั่วซึมหรือไม่",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D36",
+      "value": "-วาล์วลม / มอเตอร์แวคคั่ม เมื่อปิดสนิทแล้ว ต้องไม่มีลมรั่วซึม\nไม่มีเสียงลมรั่วตามข้อต่อ/วาล์วต่างๆ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "E36",
+      "value": "I",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 18,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 41,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "F36",
+      "value": "2",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A37",
+      "value": "14",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "B37",
+      "value": " Main Switch / Remote",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "C37",
+      "value": "-ดูว่ามีการปิด Main SW. / Remote แล้วหรือไม่\n-หน้าจอทัชสกรีนหน้าตู้ควบคุมทำงานค้างหรือไม่",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "general",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D37",
+      "value": "-ต้องปิด Main SW. / Remote ในอยู่ในโหมด OFF\n-หน้าจอทัชสกรีนต้องดับ ไม่มีไฟโชว์ติดค้าง",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "general",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "E37",
+      "value": "I",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 18,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 41,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "F37",
+      "value": "2",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A38",
+      "value": "ระบบความปลอดภัย  : Emergency Switch / Safety Door / Safety Sensor",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 16,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 5,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A39",
+      "value": "15",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "B39",
+      "value": "Emergency Switch\nหน้าตู้ควบคุม และ Remote",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "C39",
+      "value": "-ดูปุ่มกด Emergency Switch  ว่าชำรุดแตกหัก และพร้อมใช้งานหรือไม่",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "general",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D39",
+      "value": "-ปุ่มกด Emergency Switch  ต้องไม่หลวมคลอน/ชำรุดแตกหัก ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "general",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "E39",
+      "value": "I ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 18,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 41,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "F39",
+      "value": "2",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A40",
+      "value": "16",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "B40",
+      "value": "ประตู Sensor Safety Door \nทั้ง 3 ประตู",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "C40",
+      "value": "-ดูว่า Sensor Safety Door   ชำรุดแตกหัก หลวมคลอน ตรงตำแหน่ง และพร้อมใช้งานได้ปกติหรือไม่",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "general",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D40",
+      "value": "-ประตูSensor Safety Door  ต้องไม่ชำรุดแตกหัก ไม่หลวมคลอน \nไม่คดงอ อยู่ตรงตำแหน่ง  และพร้อมใช้งานได้เป็นปกติ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 12,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 40,
+        "horizontal": "general",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "E40",
+      "value": "I ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 18,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 41,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "F40",
+      "value": "2",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 8
+      },
+      "alignment": {
+        "fontIndex": 39,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A41",
+      "value": "/  หมายถึง สภาพเครื่องจักรปกติเป็นไปตามเกณฑ์มาตรฐานที่กำหนด",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D41",
+      "value": "เจ้าหน้าที่(ผู้รับผิดชอบ) ____________________",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A42",
+      "value": "X หมายถึง สภาพเครื่องจักรไม่เป็นไปตามเกณฑ์มาตรฐานที่กำหนด",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D42",
+      "value": "ผู้รับผิดชอบงาน(ผู้ตรวจสอบ) _______________",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "F42",
+      "value": "ผู้ปฏิบัติ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A43",
+      "value": "ต้องมีการระบุความผิดปกติในช่องหมายเหตุด้วย",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": true,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "D43",
+      "value": "ผู้รับผิดชอบงานส่วน(รับทราบ) ______________",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "left",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "F43",
+      "value": "ผู้ตรวจสอบ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A45",
+      "value": "รายการความผิดปกติของเครื่องจักร/อุปกรณ์/ยานพาหนะ/เครื่องใช้ไฟฟ้าสำนักงาน",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": true,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 7,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "G45",
+      "value": "หมายเหตุ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 16,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 8,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A46",
+      "value": "   ลำดับที่ ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "B46",
+      "value": "หัวข้อการตรวจสอบ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "C46",
+      "value": "สาเหตุที่ขัดข้อง",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "center",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A51",
+      "value": "หมายเหตุ ระบุเวลาในการทำความสะอาด/ตรวจสอบ/หล่อลื่น เฉพาะประเภทเครื่องจักรเท่านั้น ",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 32767
+      },
+      "alignment": {
+        "fontIndex": 6,
+        "horizontal": "left",
+        "vertical": "bottom",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "A52",
+      "value": "วันที่มีผลบังคับใช้ วันที่ 1 กรกฎาคม 2562",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 10
+      },
+      "alignment": {
+        "fontIndex": 38,
+        "horizontal": "general",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    },
+    {
+      "cell": "AC52",
+      "value": "OSP-FM-MA-07/00",
+      "font": {
+        "family": "Angsana New",
+        "sizePt": 14,
+        "bold": false,
+        "italic": false,
+        "colorIndex": 10
+      },
+      "alignment": {
+        "fontIndex": 38,
+        "horizontal": "center",
+        "vertical": "center",
+        "wrapText": false,
+        "shrinkToFit": false
+      }
+    }
+  ]
+}

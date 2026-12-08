@@ -1,0 +1,35 @@
+{
+  "status": "verified",
+  "family": "Angsana New",
+  "headerSizePt": 14,
+  "recordsSizePt": 12,
+  "printScale": 1,
+  "licenseReviewed": true,
+  "sourceHash": "3287d40c70266db1c4916f58c6b784a87cdf985aa915c31ad3afa9645928373e",
+  "templateSha256": "eed7951c45da7554603ff1721e2771d278237386d35cbf124a3bbc8fd49b8334",
+  "validationReportSha256": "f51e8e7be6cda0100f095df22e43094fad4761596e193086660685a03c56cf27",
+  "paper": {
+    "name": "F14 (Legal 8.5×14 in)",
+    "width": 1008,
+    "height": 612,
+    "margins": {
+      "top": 14.173228,
+      "right": 14.173228,
+      "bottom": 14.173228,
+      "left": 14.173228
+    },
+    "orientation": "landscape",
+    "minimumDayWidth": 10.5,
+    "headerSizePt": 14,
+    "recordsSizePt": 12,
+    "scale": 1,
+    "offsetX": 14.173228,
+    "offsetY": 14.173228
+  },
+  "summaryMinXPt": {
+    "operator": 389.0257670625,
+    "reviewer": 413.06434128125,
+    "acknowledger": 419.30555221875
+  },
+  "layoutSha256": "68ae0727971fdd839dd545c2ab9e0b014b761fe082dbd55d9995138512a841ba"
+}

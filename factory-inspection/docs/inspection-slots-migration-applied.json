@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-11-05T03:31:22.737Z",
+  "project": "machine-inspection-e3ab5",
+  "apply": true,
+  "inspectionCount": 5,
+  "slots": 5,
+  "conflicts": [],
+  "errors": [],
+  "originalInspectionsChanged": 0,
+  "signaturesChanged": 0,
+  "auditLogsChanged": 0,
+  "slotsCreated": 5,
+  "originalUpdateTimesVerified": true,
+  "ready": true
+}

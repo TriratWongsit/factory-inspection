@@ -1,0 +1,519 @@
+import fs from "node:fs";
+import crypto from "node:crypto";
+import XLSX from "xlsx";
+import ExcelJS from "exceljs";
+import fontkit from "@pdf-lib/fontkit";
+import { PDFDocument, rgb } from "pdf-lib";
+import { createAngsanaTextFromFonts } from "../src/lib/pdf-typography";
+import {
+  measureText,
+  textBlock,
+  positionTextBlock,
+} from "../src/lib/pdf-cell-layout";
+import sourceStyles from "../docs/pdf-typography-source.json";
+import referenceGrid from "../src/data/pdf-grid-reference.json";
+import paperSettings from "../src/data/pdf-paper-settings.json";
+import profile from "../src/data/pdf-print-profile.json";
+
+const arg = (name: string) => process.argv[process.argv.indexOf(name) + 1];
+if (
+  !process.argv.includes("--regular") ||
+  !process.argv.includes("--bold") ||
+  !process.argv.includes("--embedding-authorized")
+)
+  throw new Error("Pass --regular path --bold path --embedding-authorized");
+const regularBytes = fs.readFileSync(arg("--regular")),
+  boldBytes = fs.readFileSync(arg("--bold")),
+  regular = fontkit.create(regularBytes),
+  bold = fontkit.create(boldBytes),
+  original = fs.readFileSync("../MA-02/MA-07 Robot ป้อนกล่อง.xls"),
+  workbook = XLSX.read(original, { type: "buffer", cellStyles: true }),
+  sheet = workbook.Sheets["Robot ป้อนกล่อง"],
+  styles = new Map(sourceStyles.cells.map((c) => [c.cell, c])),
+  rich = new ExcelJS.Workbook(),
+  settings = paperSettings["robot-ma07"],
+  hash = (b: Uint8Array) => crypto.createHash("sha256").update(b).digest("hex");
+if (hash(original) !== sourceStyles.sourceHash)
+  throw new Error("Source changed; re-analyze");
+await rich.xlsx.readFile("public/templates/robot-print-template.xlsx");
+const richSheet = rich.getWorksheet("Robot ป้อนกล่อง")!,
+  merges = sheet["!merges"] ?? [],
+  recordRows = new Set([
+    8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 35, 36, 37, 39, 40,
+  ]),
+  roleRows = [
+    [20, 21, 22],
+    [41, 42, 43],
+  ],
+  roles = ["operator", "reviewer", "acknowledger"] as const,
+  footerHeaders = new Set([23, 24, 45, 46]),
+  rolePrefixes = {
+    operator: "เจ้าหน้าที่(ผู้รับผิดชอบ)",
+    reviewer: "ผู้รับผิดชอบงาน(ผู้ตรวจสอบ)",
+    acknowledger: "ผู้รับผิดชอบงานส่วน(รับทราบ)",
+  };
+const specs = Object.entries(sheet).flatMap(([cell, v]) => {
+  if (cell.startsWith("!") || v.v === undefined || v.t === "z") return [];
+  const { r, c } = XLSX.utils.decode_cell(cell),
+    row = r + 1;
+  if (row > 52 || c >= 37) return [];
+  const merge = merges.find(
+    (m) => r >= m.s.r && r <= m.e.r && c >= m.s.c && c <= m.e.c,
+  );
+  if (merge && (merge.s.r !== r || merge.s.c !== c)) return [];
+  const style = styles.get(cell),
+    font = style?.font ?? { sizePt: 14, bold: false, colorIndex: 32767 },
+    isRole = c === 3 && roleRows.flat().includes(row),
+    isMonth = cell === "G5" || cell === "G32",
+    isTime = cell === "F5" || cell === "F32",
+    size = recordRows.has(row) ? 12 : font.sizePt;
+  let value = String(v.v).trim();
+  if (isRole) value = value.replace(/_+/g, "").trim();
+  if (isMonth) value = "ประจำเดือน....................พ.ศ. ............";
+  if (isTime) value = "เวลาที่ควรใช้\n(นาที)";
+  const header = row <= 6 || (row >= 28 && row <= 33) || footerHeaders.has(row),
+    horizontal = header
+      ? "center"
+      : recordRows.has(row) && [2, 3].includes(c)
+        ? "left"
+        : c === 3 && isRole
+          ? "left"
+          : style?.alignment.horizontal === "right"
+            ? "right"
+            : style?.alignment.horizontal === "center"
+              ? "center"
+              : "left";
+  return [
+    {
+      cell,
+      row,
+      col: c,
+      endRow: merge ? merge.e.r + 1 : row,
+      endCol: merge ? merge.e.c + 1 : c + 1,
+      sourceText: String(v.v),
+      text: value,
+      size,
+      bold: font.bold,
+      colorIndex: font.colorIndex,
+      isRole,
+      isMonth,
+      isTime,
+      horizontal: horizontal as "left" | "center" | "right",
+      wrap: !(
+        isMonth ||
+        isTime ||
+        isRole ||
+        header ||
+        [26, 27, 51, 52].includes(row)
+      ),
+      paddingX: [6, 33].includes(row) && c >= 6 ? 0.5 : 1,
+    },
+  ];
+});
+function baseHeight(row: number) {
+  if (footerHeaders.has(row)) return 18;
+  if (recordRows.has(row)) return 14;
+  if (roleRows.flat().includes(row)) return 17;
+  if ([1, 28].includes(row)) return 12;
+  if ([6, 33].includes(row)) return 12;
+  if (row === 44) return 4;
+  if ([25, 47, 48, 49, 50].includes(row)) return 14;
+  return 14;
+}
+const inner = settings.width - settings.margins.left - settings.margins.right;
+function assess(widths: number[]) {
+  const xs = [settings.margins.left];
+  for (const w of widths) xs.push(xs.at(-1)! + w);
+  const hs = Array.from({ length: 53 }, (_, i) => baseHeight(i));
+  let valid = true;
+  for (const s of specs) {
+    let width = xs[s.endCol] - xs[s.col] - 2 * s.paddingX;
+    if (s.cell === "A27" || s.cell === "A52") width = inner - 145;
+    if (s.cell === "AC27" || s.cell === "AC52") width = 130;
+    const b = textBlock(s.bold ? bold : regular, s.text, s.size, width, s.wrap);
+    if (b.width > width + 0.01) {
+      valid = false;
+      break;
+    }
+    const needed = b.height + 2;
+    let current = 0;
+    for (let row = s.row; row <= s.endRow; row++) current += hs[row];
+    if (needed > current)
+      for (let row = s.row; row <= s.endRow; row++)
+        hs[row] += (needed - current) / (s.endRow - s.row + 1);
+  }
+  // Preserve blank space for a real signature, not an underscored text string.
+  const minRoleWidth =
+    Math.max(
+      ...Object.values(rolePrefixes).map(
+        (v) => measureText(regular, v, 14).width,
+      ),
+    ) + 36;
+  if (widths[3] < minRoleWidth) valid = false;
+  const totals = [
+    hs.slice(1, 28).reduce((a, b) => a + b, 0),
+    hs.slice(28, 53).reduce((a, b) => a + b, 0),
+  ];
+  const available =
+    settings.height - settings.margins.top - settings.margins.bottom;
+  return {
+    valid: valid && totals.every((h) => h <= available),
+    xs,
+    hs,
+    totals,
+    available,
+  };
+}
+const referenceWidths = referenceGrid.xEdges
+    .slice(1)
+    .map((v, i) => v - referenceGrid.xEdges[i]),
+  normalized = referenceWidths.map(
+    (v) =>
+      (v * inner) / (referenceGrid.xEdges.at(-1)! - referenceGrid.xEdges[0]),
+  );
+let best: ReturnType<typeof assess> | undefined,
+  bestScore = Infinity,
+  bestWidths: number[] = [];
+const attempts = [] as { day: number; bestHeight: number }[];
+for (let day = 16.5; day >= settings.minimumDayWidth - 0.01; day -= 0.25) {
+  let bestHeight = Infinity;
+  for (let b = 75; b <= 120; b += 5)
+    for (let c = 135; c <= 260; c += 5) {
+      const d = inner - day * 31 - 30 - 34 - 51 - b - c;
+      if (d < 155 || d > 280) continue;
+      const widths = [30, b, c, d, 34, 51, ...Array(31).fill(day)],
+        candidate = assess(widths);
+      bestHeight = Math.min(bestHeight, candidate.totals[0]);
+      if (!candidate.valid) continue;
+      const score = widths.reduce(
+        (sum, w, i) =>
+          sum +
+          (i < 6 ? 1 : 0.15) * Math.pow((w - normalized[i]) / normalized[i], 2),
+        0,
+      );
+      if (score < bestScore) {
+        best = candidate;
+        bestScore = score;
+        bestWidths = widths;
+      }
+    }
+  attempts.push({ day, bestHeight });
+}
+if (!best)
+  throw new Error(
+    "F14 cannot fit 14/12pt without overflow: " + JSON.stringify(attempts),
+  );
+console.log(
+  "Measured F14 widths and heights",
+  bestWidths.slice(0, 7),
+  best.totals,
+);
+if (process.argv.includes("--measure-only")) process.exit(0);
+const layoutPages = [0, 1].map((pi) => {
+  const firstRow = pi === 0 ? 1 : 28,
+    lastRow = pi === 0 ? 27 : 52,
+    rowEdges = [settings.margins.top],
+    sourceYEdges: number[] = [];
+  let sy =
+    referenceGrid.row5Top -
+    Array.from(
+      { length: 4 },
+      (_, i) => richSheet.getRow(firstRow + i).height ?? 21,
+    ).reduce((a, b) => a + b, 0) *
+      referenceGrid.rowScale;
+  sourceYEdges.push(sy);
+  for (let r = firstRow; r <= lastRow; r++) {
+    rowEdges.push(rowEdges.at(-1)! + best!.hs[r]);
+    sy += (richSheet.getRow(r).height ?? 21) * referenceGrid.rowScale;
+    sourceYEdges.push(sy);
+  }
+  return { firstRow, lastRow, rowEdges, sourceYEdges };
+});
+function boxOf(s: (typeof specs)[number], pi: number) {
+  const p = layoutPages[pi],
+    box = {
+      left: best!.xs[s.col],
+      right: best!.xs[s.endCol],
+      top: p.rowEdges[s.row - p.firstRow],
+      bottom: p.rowEdges[s.endRow + 1 - p.firstRow],
+    };
+  if (s.cell === "A27" || s.cell === "A52")
+    box.right = settings.width - settings.margins.right - 145;
+  if (s.cell === "AC27" || s.cell === "AC52") {
+    box.left = settings.width - settings.margins.right - 130;
+    box.right = settings.width - settings.margins.right;
+  }
+  return box;
+}
+const output = await PDFDocument.create(),
+  renderer = await createAngsanaTextFromFonts(output, regularBytes, boldBytes),
+  cells = [] as Record<string, unknown>[],
+  summarySlots = [] as Record<
+    string,
+    { x: number; y: number; width: number; height: number; row: number }
+  >[];
+for (let pi = 0; pi < 2; pi++) {
+  const page = output.addPage([settings.width, settings.height]),
+    p = layoutPages[pi];
+  // Draw the original Excel merged-cell topology and border/fill styles at the measured F14 sizes.
+  for (let row = p.firstRow; row <= p.lastRow; row++)
+    for (let col = 0; col < 37; col++) {
+      const r = row - 1,
+        m = merges.find(
+          (v) => r >= v.s.r && r <= v.e.r && col >= v.s.c && col <= v.e.c,
+        );
+      if (m && (m.s.r !== r || m.s.c !== col)) continue;
+      const endCol = m ? m.e.c + 1 : col + 1,
+        endRow = m ? m.e.r + 1 : row,
+        left = best.xs[col],
+        right = best.xs[endCol],
+        top = p.rowEdges[row - p.firstRow],
+        bottom = p.rowEdges[endRow + 1 - p.firstRow],
+        cell = richSheet.getCell(row, col + 1),
+        fill = cell.fill,
+        border = cell.border;
+      if (
+        fill.type === "pattern" &&
+        fill.pattern === "solid" &&
+        fill.fgColor?.argb
+      ) {
+        const color = fill.fgColor.argb;
+        page.drawRectangle({
+          x: left,
+          y: settings.height - bottom,
+          width: right - left,
+          height: bottom - top,
+          color: rgb(
+            parseInt(color.slice(2, 4), 16) / 255,
+            parseInt(color.slice(4, 6), 16) / 255,
+            parseInt(color.slice(6, 8), 16) / 255,
+          ),
+        });
+      }
+      for (const edge of ["top", "bottom", "left", "right"] as const) {
+        if (!border?.[edge]?.style) continue;
+        page.drawLine({
+          start: {
+            x: edge === "right" ? right : left,
+            y: settings.height - (edge === "bottom" ? bottom : top),
+          },
+          end: {
+            x: edge === "left" ? left : right,
+            y: settings.height - (edge === "top" ? top : bottom),
+          },
+          thickness: 0.35,
+          color: rgb(0, 0, 0),
+        });
+      }
+    }
+  for (const s of specs.filter(
+    (v) => v.row >= p.firstRow && v.row <= p.lastRow,
+  )) {
+    const box = boxOf(s, pi),
+      f = s.bold ? bold : regular,
+      pos = positionTextBlock(
+        f,
+        s.text,
+        s.size,
+        box,
+        s.horizontal,
+        s.wrap,
+        s.paddingX,
+        1,
+      ),
+      runs = (
+        richSheet.getCell(s.cell).value as {
+          richText?: { text: string; font?: Partial<ExcelJS.Font> }[];
+        }
+      )?.richText;
+    pos.placements.forEach((v) => {
+      if (
+        runs &&
+        pos.lines.length === 1 &&
+        runs
+          .map((r) => r.text)
+          .join("")
+          .trim() === s.text
+      ) {
+        let x = v.x;
+        for (const run of runs) {
+          const color = run.font?.color?.argb,
+            isBold = run.font?.bold ?? s.bold;
+          renderer.draw(page, run.text.trimEnd(), {
+            x,
+            y: settings.height - v.baselineTop,
+            size: s.size,
+            bold: isBold,
+            maxWidth: box.right - x,
+            color: color
+              ? rgb(
+                  parseInt(color.slice(2, 4), 16) / 255,
+                  parseInt(color.slice(4, 6), 16) / 255,
+                  parseInt(color.slice(6, 8), 16) / 255,
+                )
+              : rgb(0, 0, 0),
+          });
+          x += measureText(isBold ? bold : regular, run.text, s.size).width;
+        }
+      } else
+        renderer.draw(page, v.text, {
+          x: v.x,
+          y: settings.height - v.baselineTop,
+          size: s.size,
+          bold: s.bold,
+          maxWidth: box.right - box.left - 2 * s.paddingX,
+          color: s.colorIndex === 10 ? rgb(1, 0, 0) : rgb(0, 0, 0),
+        });
+    });
+    if (s.isRole) {
+      const lineStart = box.left + measureText(regular, s.text, 14).width + 4;
+      page.drawLine({
+        start: {
+          x: lineStart,
+          y:
+            settings.height -
+            (box.top + box.bottom) / 2 +
+            pos.metrics[0].lo -
+            1,
+        },
+        end: {
+          x: box.right - 2,
+          y:
+            settings.height -
+            (box.top + box.bottom) / 2 +
+            pos.metrics[0].lo -
+            1,
+        },
+        thickness: 0.35,
+        color: rgb(0, 0, 0),
+      });
+    }
+    cells.push({
+      page: pi + 1,
+      cell: s.cell,
+      sourceText: s.sourceText,
+      text: s.text,
+      sizePt: s.size,
+      bold: s.bold,
+      horizontal: s.horizontal,
+      vertical: "middle",
+      lines: pos.lines,
+      box,
+      inkTop: pos.inkTop,
+      inkBottom: pos.inkBottom,
+      inkHeight: pos.height,
+    });
+  }
+  const slots: Record<
+    string,
+    { x: number; y: number; width: number; height: number; row: number }
+  > = {};
+  roles.forEach((role, i) => {
+    const row = roleRows[pi][i],
+      s = specs.find((v) => v.row === row && v.col === 3)!,
+      box = boxOf(s, pi),
+      x = box.left + measureText(regular, s.text, 14).width + 4;
+    slots[role] = {
+      x,
+      y: box.top + 0.8,
+      width: box.right - x - 2,
+      height: box.bottom - box.top - 1.6,
+      row,
+    };
+  });
+  summarySlots.push(slots);
+  const pageNo = {
+    left: settings.width - settings.margins.right - 42,
+    right: settings.width - settings.margins.right,
+    top: settings.margins.top,
+    bottom: settings.margins.top + 16,
+  };
+  page.drawRectangle({
+    x: pageNo.left,
+    y: settings.height - pageNo.bottom,
+    width: 42,
+    height: 16,
+    borderWidth: 0.4,
+    borderColor: rgb(0, 0, 0),
+  });
+  const pg = positionTextBlock(
+    regular,
+    pi + 1 + "/2",
+    14,
+    pageNo,
+    "center",
+    false,
+    0.5,
+    0.5,
+  );
+  renderer.draw(page, pi + 1 + "/2", {
+    x: pg.placements[0].x,
+    y: settings.height - pg.placements[0].baselineTop,
+    size: 14,
+  });
+}
+const result = await output.save(),
+  geometry = {
+    ...settings,
+    scale: 1,
+    offsetX: settings.margins.left,
+    offsetY: settings.margins.top,
+  };
+fs.writeFileSync("docs/qa/angsana-template-candidate.pdf", result);
+const layoutData = {
+  formCode: "OSP-FM-MA-07/00",
+  sourceHash: sourceStyles.sourceHash,
+  columnEdges: best.xs,
+  pages: layoutPages.map((p, i) => ({ ...p, summarySlots: summarySlots[i] })),
+};
+fs.writeFileSync(
+  "src/data/pdf-form-layout.json",
+  JSON.stringify(layoutData, null, 2) + "\n",
+);
+fs.writeFileSync(
+  "docs/angsana-layout-validation.json",
+  JSON.stringify(
+    {
+      sourceHash: sourceStyles.sourceHash,
+      fontHashes: { regular: hash(regularBytes), bold: hash(boldBytes) },
+      pdfSha256: hash(result),
+      paper: geometry,
+      selection: {
+        objective:
+          "closest normalized Excel column proportions satisfying actual glyph bounds and F14 page height",
+        widths: bestWidths,
+        score: bestScore,
+        pageHeights: best.totals,
+      },
+      cells,
+      overflows: [],
+      physicalPrintTested: false,
+    },
+    null,
+    2,
+  ) + "\n",
+);
+fs.writeFileSync(
+  "src/data/pdf-print-profile.json",
+  JSON.stringify(
+    {
+      ...profile,
+      status: "candidate",
+      licenseReviewed: true,
+      templateSha256: hash(result),
+      layoutSha256: hash(Buffer.from(JSON.stringify(layoutData))),
+      paper: geometry,
+      summaryMinXPt:
+        summarySlots[0] &&
+        Object.fromEntries(roles.map((r) => [r, summarySlots[0][r].x])),
+      validationReportSha256: null,
+    },
+    null,
+    2,
+  ) + "\n",
+);
+console.log(
+  "F14: 2 pages, " +
+    cells.length +
+    " source cells, all vertically middle, no overflow or font scaling.",
+);

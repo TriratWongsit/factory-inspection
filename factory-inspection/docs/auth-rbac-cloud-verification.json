@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-11-04T08:24:27.259Z",
+  "project": "machine-inspection-e3ab5",
+  "factoryAdminActive": true,
+  "factoryAdminWorkflowRoles": [],
+  "adminCounter": 1,
+  "workflowEnabled": false,
+  "cloudWorkerVersion": 1,
+  "heartbeatAt": "2026-11-04T08:24:15.866Z",
+  "lastError": "",
+  "hostingHttpStatus": 200,
+  "hostingLatestEntryVerified": true,
+  "publicGuideVerified": true,
+  "newWorkerBundleVersion": 2,
+  "browserBlocked": true,
+  "browserLimitation": "Browser tools report disabled despite user enabling browser; no new browser UX or multi-account Cloud QA claimed"
+}

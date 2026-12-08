@@ -1,0 +1,93 @@
+{
+  "id": "TD-1900000920__OSP-FM-MA-07%2F00__1",
+  "templateVersionId": "TD-1900000920__OSP-FM-MA-07%2F00__1",
+  "sourceHash": "3287d40c70266db1c4916f58c6b784a87cdf985aa915c31ad3afa9645928373e",
+  "sheetName": "Robot ป้อนกล่อง",
+  "version": 1,
+  "pageWidth": 1008,
+  "pageHeight": 612,
+  "firstDayX": 478.137,
+  "firstDayColumn": 7,
+  "dailyColumnWidth": 16.588,
+  "summaryOffsetX": 160,
+  "summaryWidth": 78,
+  "padding": 1.5,
+  "pages": [
+    {
+      "pageIndex": 0,
+      "roles": {
+        "operator": {
+          "row": 20,
+          "top": 385.4,
+          "height": 15.1,
+          "summary": {
+            "x": 307,
+            "y": 386.4,
+            "width": 50,
+            "height": 13.1
+          }
+        },
+        "reviewer": {
+          "row": 21,
+          "top": 400.5,
+          "height": 15.1,
+          "summary": {
+            "x": 307,
+            "y": 401.5,
+            "width": 50,
+            "height": 13.1
+          }
+        },
+        "acknowledger": {
+          "row": 22,
+          "top": 415.6,
+          "height": 11.75,
+          "summary": {
+            "x": 307,
+            "y": 416.6,
+            "width": 50,
+            "height": 9.75
+          }
+        }
+      }
+    },
+    {
+      "pageIndex": 1,
+      "roles": {
+        "operator": {
+          "row": 41,
+          "top": 298,
+          "height": 11.75,
+          "summary": {
+            "x": 307,
+            "y": 299,
+            "width": 50,
+            "height": 9.75
+          }
+        },
+        "reviewer": {
+          "row": 42,
+          "top": 309.75,
+          "height": 11.75,
+          "summary": {
+            "x": 307,
+            "y": 310.75,
+            "width": 50,
+            "height": 9.75
+          }
+        },
+        "acknowledger": {
+          "row": 43,
+          "top": 321.5,
+          "height": 11.75,
+          "summary": {
+            "x": 307,
+            "y": 322.5,
+            "width": 50,
+            "height": 9.75
+          }
+        }
+      }
+    }
+  ]
+}

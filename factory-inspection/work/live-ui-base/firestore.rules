@@ -1,0 +1,560 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signed() { return request.auth != null; }
+  function user() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+  function member() { return signed() && user().active == true && user().get('approvalStatus', 'approved') == 'approved'; }
+  function role(r) { return member() && r in user().roles; }
+  function admin() { return signed() && activeAdmin(user()); }
+  function freshGoogle() { return request.auth.token.firebase.sign_in_provider == 'google.com' && request.time.toMillis() / 1000 - request.auth.token.auth_time < 7200; }
+  function recent() { return member() && freshGoogle(); }
+  function readable(d) { return member() && (d.ownerUid == request.auth.uid || role('reviewer') || (role('acknowledger') && d.status in ['Reviewed','Acknowledged','Completed']) || admin()); }
+  function itemOK(r, itemId, complete) {
+   return r.keys().hasOnly(['itemId','value','minutes','note']) && r.itemId == itemId && r.value in (complete ? ['/','X'] : ['','/','X'])
+    && r.get('minutes', 0) is number && r.get('minutes', 0) >= 0 && r.get('minutes', 0) <= 1440
+    && r.note is string && r.note.size() <= 2000 && (r.value != 'X' || r.note.matches('(?s).*\\S.*'));
+  }
+  function validSection(rs, items, offset, complete) {
+   return (rs.size() <= 0 || itemOK(rs[0],items[offset + 0].id,complete))
+    && (rs.size() <= 1 || itemOK(rs[1],items[offset + 1].id,complete))
+    && (rs.size() <= 2 || itemOK(rs[2],items[offset + 2].id,complete))
+    && (rs.size() <= 3 || itemOK(rs[3],items[offset + 3].id,complete))
+    && (rs.size() <= 4 || itemOK(rs[4],items[offset + 4].id,complete))
+    && (rs.size() <= 5 || itemOK(rs[5],items[offset + 5].id,complete))
+    && (rs.size() <= 6 || itemOK(rs[6],items[offset + 6].id,complete))
+    && (rs.size() <= 7 || itemOK(rs[7],items[offset + 7].id,complete));
+  }
+  function part(id, n) { return getAfter(/databases/$(database)/documents/inspectionSections/$(id + '_' + string(n))).data; }
+  function validResults(id, d, complete) {
+   let count = get(/databases/$(database)/documents/templateVersions/$(d.templateVersionId)).data.items.size();
+   let p0 = part(id,0);
+   let p1 = count > 8 ? part(id,1) : { 'results': [], 'complete': true };
+   let p2 = count > 16 ? part(id,2) : { 'results': [], 'complete': true };
+   let p3 = count > 24 ? part(id,3) : { 'results': [], 'complete': true };
+   return d.results is list && count > 0 && count <= 32 && d.results.size() == count
+    && d.results == p0.results.concat(p1.results).concat(p2.results).concat(p3.results)
+    && (!complete || (p0.complete && p1.complete && p2.complete && p3.complete));
+  }
+  function shape(d) {
+   return d.keys().hasOnly(['slotId','formFamily','inspectionType','inspectionKind','reinspectionRequestId','parentInspectionId','machineId','machineName','assetCode','templateVersionId','ownerUid','ownerName','date','status','results','revision','reason','reviewedBy','reviewedUid','acknowledgedBy','acknowledgedUid','createdAt','updatedAt','submittedAt','reviewedAt','acknowledgedAt','completedAt','signatureRefs','signatureMappingId'])
+    && d.date is string && (d.date.matches('20[0-9]{2}-((01|03|05|07|08|10|12)-(0[1-9]|[12][0-9]|3[01])|(04|06|09|11)-(0[1-9]|[12][0-9]|30)|02-(0[1-9]|1[0-9]|2[0-8]))') || d.date.matches('20([02468][048]|[13579][26])-02-29'))
+    && d.revision is int && d.reason is string && d.reason.size() <= 2000 && d.updatedAt == request.time;
+  }
+  function logged(id,d,from) {
+   let event = getAfter(/databases/$(database)/documents/auditLogs/$(id + '_' + string(d.revision))).data;
+   return event.inspectionId == id && event.revision == d.revision && event.from == from && event.to == d.status
+    && event.actorUid == request.auth.uid && event.actorName == user().name && event.reason == d.reason && event.results == d.results && event.at == request.time && signatureAudit(d,event);
+  }
+  function validSignatureImage(d) {
+   return d.signatureImage is string && d.signatureImage.size() >= 40 && d.signatureImage.size() <= 32790
+    && d.signatureImage.matches('data:image/png;base64,iVBORw0KGgo[A-Za-z0-9+/]+={0,2}')
+    && d.width is int && d.width >= 4 && d.width <= 900 && d.height is int && d.height >= 4 && d.height <= 300;
+  }
+  function pendingPrint(id) {
+   let p = get(/databases/$(database)/documents/printProfiles/$(id)).data;
+   return p.templateVersionId == id && ((p.status == 'Print Setup Required' && p.renderer == 'excel-draft') || (p.status == 'Ready' && p.renderer in ['source-sheet','robot-ma07']))
+    && p.sourceHash == get(/databases/$(database)/documents/templateVersions/$(id)).data.sourceHash;
+  }
+  function signedFor(id,d,o,r) {
+   let ref = id + '_' + string(d.revision) + '_' + r;
+   let snap = getAfter(/databases/$(database)/documents/inspectionSignatures/$(ref)).data;
+   return d.signatureRefs is map && d.signatureRefs.keys().hasOnly(['operator','reviewer','acknowledger'])
+    && d.signatureRefs.diff(o.get('signatureRefs',{})).affectedKeys().hasOnly([r]) && d.signatureRefs[r] == ref
+    && d.signatureMappingId in [d.templateVersionId, ''] && d.signatureMappingId == snap.mappingId
+    && d.signatureMappingId == o.get('signatureMappingId', d.signatureMappingId)
+    && (d.signatureMappingId != '' || pendingPrint(d.templateVersionId))
+    && snap.inspectionId == id && snap.role == r && snap.userId == request.auth.uid && snap.revision == d.revision
+    && snap.displayName == user().name && snap.signedAt == request.time;
+  }
+  function signatureAudit(d,event) {
+   let r = d.status == 'Submitted' ? 'operator' : d.status == 'Reviewed' ? 'reviewer' : d.status == 'Acknowledged' ? 'acknowledger' : '';
+   return r == '' ? event.get('signatureId',null) == null && event.get('signatureRole',null) == null && event.get('signatureVersion',null) == null
+    : event.signatureId == d.signatureRefs[r] && event.signatureRole == r && event.signatureVersion == getAfter(/databases/$(database)/documents/inspectionSignatures/$(d.signatureRefs[r])).data.signatureVersion;
+  }
+  function updateAllowed(id,d,o) {
+   let p = user();
+   return (('operator' in p.roles) && o.ownerUid == request.auth.uid && o.status in ['Draft','Returned'] && d.status == o.status
+    && d.diff(o).affectedKeys().hasOnly(['results','updatedAt','revision']) && validResults(id,d,false))
+   || (freshGoogle() && d.results == o.results && (
+    (('operator' in p.roles) && o.ownerUid == request.auth.uid && o.status in ['Draft','Returned'] && d.status == 'Submitted'
+     && d.diff(o).affectedKeys().hasOnly(['status','revision','updatedAt','submittedAt','signatureRefs','signatureMappingId'])
+     && d.submittedAt == request.time && validResults(id,d,true) && signedFor(id,d,o,'operator'))
+    || (('reviewer' in p.roles) && o.ownerUid != request.auth.uid && o.status == 'Submitted' && (
+     (d.status == 'Returned' && d.reason.matches('(?s).*\\S.*') && d.signatureRefs == {}
+      && d.diff(o).affectedKeys().hasOnly(['status','revision','updatedAt','reason','signatureRefs']))
+     || (d.status == 'Reviewed' && d.reviewedUid == request.auth.uid && d.reviewedBy == user().name && d.reviewedAt == request.time
+      && d.diff(o).affectedKeys().hasOnly(['status','revision','updatedAt','reviewedUid','reviewedBy','reviewedAt','signatureRefs','signatureMappingId']) && signedFor(id,d,o,'reviewer'))
+    ))
+    || (('acknowledger' in p.roles) && o.ownerUid != request.auth.uid && o.reviewedUid != request.auth.uid && (
+     (o.status == 'Reviewed' && d.status == 'Acknowledged' && d.acknowledgedUid == request.auth.uid && d.acknowledgedBy == user().name && d.acknowledgedAt == request.time
+      && d.diff(o).affectedKeys().hasOnly(['status','revision','updatedAt','acknowledgedUid','acknowledgedBy','acknowledgedAt','signatureRefs','signatureMappingId']) && signedFor(id,d,o,'acknowledger'))
+     || (o.status == 'Acknowledged' && d.status == 'Completed' && o.acknowledgedUid == request.auth.uid && d.completedAt == request.time
+      && d.diff(o).affectedKeys().hasOnly(['status','revision','updatedAt','completedAt']))
+    ))
+   ));
+  }
+  match /signatureDefaults/{id} {
+   function ownPath() { return id == request.auth.uid + '__operator' || id == request.auth.uid + '__reviewer' || id == request.auth.uid + '__acknowledger'; }
+   function pointerOK() {
+    let d = request.resource.data;
+    let v = getAfter(/databases/$(database)/documents/signatureVersions/$(d.versionId)).data;
+    return d.keys().hasOnly(['userId','role','displayName','signatureVersion','versionId','createdAt','updatedAt'])
+     && d.userId == request.auth.uid && role(d.role) && id == d.userId + '__' + d.role && d.displayName == user().name
+     && d.signatureVersion is int && d.signatureVersion > 0 && d.versionId == d.userId + '__' + d.role + '__' + string(d.signatureVersion)
+     && d.updatedAt == request.time && v.userId == d.userId && v.role == d.role && v.signatureVersion == d.signatureVersion && v.createdAt == request.time;
+   }
+   allow get: if member() && (ownPath() || admin());
+   allow list: if admin() && request.query.limit <= 100;
+   allow create: if recent() && pointerOK() && request.resource.data.signatureVersion == 1 && request.resource.data.createdAt == request.time;
+   allow update: if recent() && pointerOK() && request.resource.data.signatureVersion == resource.data.signatureVersion + 1 && request.resource.data.createdAt == resource.data.createdAt;
+   allow delete: if false;
+  }
+  match /signatureVersions/{id} {
+   allow get: if member() && (resource.data.userId == request.auth.uid || admin());
+   allow list: if admin() && request.query.limit <= 100;
+   allow create: if recent() && request.resource.data.keys().hasOnly(['userId','role','displayName','signatureVersion','signatureImage','width','height','createdAt','updatedAt'])
+    && request.resource.data.userId == request.auth.uid && role(request.resource.data.role) && request.resource.data.displayName == user().name
+    && id == request.auth.uid + '__' + request.resource.data.role + '__' + string(request.resource.data.signatureVersion)
+    && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time && validSignatureImage(request.resource.data)
+    && getAfter(/databases/$(database)/documents/signatureDefaults/$(request.auth.uid + '__' + request.resource.data.role)).data.versionId == id;
+   allow update, delete: if false;
+  }
+  match /signatureMappings/{id} {
+   function signatureMappingMatches(id, d) {
+    let t = getAfter(/databases/$(database)/documents/templateVersions/$(id)).data;
+    return d.sourceHash == t.sourceHash && d.sheetName == t.sheetName;
+   }
+   allow read: if member();
+   allow create: if admin() && freshGoogle() && request.resource.data.keys().hasOnly(['templateVersionId','sourceHash','sheetName','version','pageWidth','pageHeight','firstDayColumn','firstDayX','dailyColumnWidth','summaryOffsetX','summaryWidth','padding','pages','createdAt'])
+    && id == request.resource.data.templateVersionId && signatureMappingMatches(id, request.resource.data)
+    && request.resource.data.version == 1 && request.resource.data.createdAt == request.time;
+   allow update, delete: if false;
+  }
+  match /inspectionSignatures/{id} {
+   function snapshotOK() {
+    let d = request.resource.data;
+    let parent = getAfter(/databases/$(database)/documents/inspections/$(d.inspectionId)).data;
+    let v = get(/databases/$(database)/documents/signatureVersions/$(d.versionId)).data;
+    let target = d.role == 'operator' ? 'Submitted' : d.role == 'reviewer' ? 'Reviewed' : 'Acknowledged';
+    return d.keys().hasOnly(['inspectionId','userId','role','displayName','signatureVersion','versionId','signatureImage','width','height','mappingId','revision','signedAt'])
+     && d.userId == request.auth.uid && role(d.role) && d.displayName == user().name && d.signedAt == request.time
+     && id == d.inspectionId + '_' + string(d.revision) + '_' + d.role && parent.signatureRefs[d.role] == id
+     && parent.revision == d.revision && parent.revision == get(/databases/$(database)/documents/inspections/$(d.inspectionId)).data.revision + 1 && parent.status == target
+     && parent.signatureMappingId == d.mappingId
+     && ((d.mappingId == parent.templateVersionId && exists(/databases/$(database)/documents/signatureMappings/$(d.mappingId))) || (d.mappingId == '' && pendingPrint(parent.templateVersionId)))
+     && v.userId == d.userId && v.role == d.role && v.signatureVersion == d.signatureVersion && d.signatureImage == v.signatureImage && d.width == v.width && d.height == v.height
+     && get(/databases/$(database)/documents/signatureDefaults/$(d.userId + '__' + d.role)).data.versionId == d.versionId;
+   }
+   allow get, list: if admin() || (readable(get(/databases/$(database)/documents/inspections/$(resource.data.inspectionId)).data) && (request.method == 'get' || request.query.limit <= 100));
+   allow create: if recent() && snapshotOK();
+   allow update, delete: if false;
+  }
+  function profileOK(d) {
+   return d.keys().hasAll(['name','roles','admin','active','email','approvalStatus','department','machineIds','updatedAt','updatedBy'])
+    && d.keys().hasOnly(['name','roles','admin','active','email','approvalStatus','department','machineIds','createdAt','updatedAt','updatedBy'])
+    && d.name is string && d.name.size() > 0 && d.name.size() <= 200
+    && d.email is string && d.email.size() <= 254 && d.department is string && d.department.size() <= 200
+    && d.machineIds is list && d.machineIds.size() <= 100 && d.roles is list && d.roles.size() <= 3
+    && d.roles.hasOnly(['operator','reviewer','acknowledger']) && d.roles.size() == d.roles.toSet().size()
+    && d.admin is bool && d.active is bool && d.approvalStatus in ['pending','approved','rejected']
+    && (!d.active || d.approvalStatus == 'approved') && (!d.admin || (d.active && d.approvalStatus == 'approved'))
+    && d.updatedAt == request.time && d.updatedBy == request.auth.uid;
+  }
+  function activeAdmin(d) { return d.admin && d.active && d.get('approvalStatus','approved') == 'approved'; }
+  function accessChangeOK(uid, before, after) {
+   let guard = getAfter(/databases/$(database)/documents/accessControl/admins).data;
+   let log = getAfter(/databases/$(database)/documents/userAccessLogs/$(guard.auditId)).data;
+   return admin() && recent() && profileOK(after)
+    && guard.updatedAt == request.time && guard.updatedBy == request.auth.uid && guard.targetUid == uid
+    && log.actorUid == request.auth.uid && log.targetUid == uid && log.at == request.time
+    && log.before == before && log.after == after;
+  }
+  match /users/{uid} {
+   allow get: if signed() && (request.auth.uid == uid || admin());
+   allow list: if admin() && request.query.limit <= 100;
+   allow create: if signed() && request.auth.uid == uid
+    && request.auth.token.firebase.sign_in_provider == 'google.com' && request.auth.token.email_verified == true
+    && request.resource.data.keys().hasAll(['name','roles','admin','active','email','approvalStatus','department','machineIds','createdAt'])
+    && request.resource.data.keys().hasOnly(['name','roles','admin','active','email','approvalStatus','department','machineIds','createdAt'])
+    && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 200
+    && request.resource.data.email == request.auth.token.email
+    && request.resource.data.roles == [] && request.resource.data.admin == false && request.resource.data.active == false
+    && request.resource.data.approvalStatus == 'pending' && request.resource.data.department == '' && request.resource.data.machineIds == []
+    && request.resource.data.createdAt == request.time;
+   allow update: if accessChangeOK(uid, resource.data, request.resource.data)
+    && request.resource.data.get('createdAt',null) == resource.data.get('createdAt',null);
+   allow delete: if false;
+  }
+  match /accessControl/{id} {
+   allow get: if admin();
+   allow list: if admin() && request.query.limit <= 100;
+   allow update: if id == 'admins' && admin() && recent()
+    && request.resource.data.keys().hasOnly(['count','targetUid','auditId','updatedBy','updatedAt'])
+    && request.resource.data.updatedBy == request.auth.uid && request.resource.data.updatedAt == request.time
+    && request.resource.data.auditId is string && !exists(/databases/$(database)/documents/userAccessLogs/$(request.resource.data.auditId))
+    && request.resource.data.count is int && request.resource.data.count >= 1
+    && request.resource.data.count == resource.data.count
+      - (activeAdmin(get(/databases/$(database)/documents/users/$(request.resource.data.targetUid)).data) ? 1 : 0)
+      + (activeAdmin(getAfter(/databases/$(database)/documents/users/$(request.resource.data.targetUid)).data) ? 1 : 0)
+    && accessChangeOK(request.resource.data.targetUid,
+      get(/databases/$(database)/documents/users/$(request.resource.data.targetUid)).data,
+      getAfter(/databases/$(database)/documents/users/$(request.resource.data.targetUid)).data);
+   allow create, delete: if false;
+  }
+  match /userAccessLogs/{id} {
+   allow get: if admin();
+   allow list: if admin() && request.query.limit <= 100;
+   allow create: if admin() && recent() && request.resource.data.keys().hasOnly(['actorUid','targetUid','before','after','at'])
+    && getAfter(/databases/$(database)/documents/accessControl/admins).data.auditId == id
+    && accessChangeOK(request.resource.data.targetUid, request.resource.data.before, request.resource.data.after)
+    && request.resource.data.before == get(/databases/$(database)/documents/users/$(request.resource.data.targetUid)).data
+    && request.resource.data.after == getAfter(/databases/$(database)/documents/users/$(request.resource.data.targetUid)).data;
+   allow update, delete: if false;
+  }
+  match /machines/{id} {
+   allow read: if member();
+   allow create, update: if admin() && freshGoogle() && request.resource.data.keys().hasOnly(['name','assetCode','department','active','templateVersionId','updatedAt','printProfileId','printStatus'])
+    && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 200
+    && request.resource.data.assetCode == id && request.resource.data.department is string && request.resource.data.active is bool
+    && (request.method != 'create' || ('printProfileId' in request.resource.data && 'printStatus' in request.resource.data))
+    && request.resource.data.updatedAt == request.time && getAfter(/databases/$(database)/documents/templateVersions/$(request.resource.data.templateVersionId)).data.machineId == id
+    && (!('printProfileId' in request.resource.data) || (request.resource.data.printProfileId == request.resource.data.templateVersionId && request.resource.data.printStatus == getAfter(/databases/$(database)/documents/printProfiles/$(request.resource.data.printProfileId)).data.status));
+   allow delete: if false;
+  }
+  match /templateVersions/{id} {
+   allow read: if member();
+   allow create: if admin() && freshGoogle() && request.resource.data.keys().hasOnly(['machineId','formFamily','formCode','version','sheetName','frequency','items','sourceHash','sourceFile','company','mapping','createdAt','printProfile','printProfileId'])
+    && request.resource.data.createdAt == request.time && request.resource.data.items is list
+    && request.resource.data.items.size() > 0 && request.resource.data.items.size() <= 32
+    && request.resource.data.get('formFamily','routine') is string && request.resource.data.get('formFamily','routine').matches('[a-z0-9-]{1,80}') && request.resource.data.frequency in ['daily','weekly'] && request.resource.data.sourceHash is string && request.resource.data.sourceHash.size() == 64
+    && request.resource.data.printProfileId == id && getAfter(/databases/$(database)/documents/printProfiles/$(id)).data.templateVersionId == id && getAfter(/databases/$(database)/documents/importJobs/$(id)).data.templateVersionId == id;
+   allow update, delete: if false;
+  }
+  function printProfileMatchesImport(id, d) {
+   let t = getAfter(/databases/$(database)/documents/templateVersions/$(id)).data;
+   let key = t.get('printProfileId', '') == '' ? 'profile__' + id : id;
+   let event = getAfter(/databases/$(database)/documents/importJobs/$(key)).data;
+   return d.sourceHash == t.sourceHash && d.sheetName == t.sheetName
+    && event.templateVersionId == id && event.actorUid == request.auth.uid && event.at == request.time;
+  }
+  match /printProfiles/{id} {
+   allow get: if member();
+   allow list: if member() && request.query.limit <= 100;
+   allow create: if admin() && freshGoogle() && request.resource.data.keys().hasOnly(['templateVersionId','sourceHash','sourceFile','sheetName','status','renderer','layoutJson','createdBy','createdAt'])
+    && request.resource.data.templateVersionId == id && printProfileMatchesImport(id, request.resource.data)
+    && request.resource.data.layoutJson is string && request.resource.data.layoutJson.size() < 700001
+    && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time
+    && ((request.resource.data.status == 'Print Setup Required' && request.resource.data.renderer == 'excel-draft')
+     || (request.resource.data.status == 'Ready' && request.resource.data.renderer == 'robot-ma07' && request.resource.data.sourceHash == '3287d40c70266db1c4916f58c6b784a87cdf985aa915c31ad3afa9645928373e'
+      && getAfter(/databases/$(database)/documents/signatureMappings/$(id)).data.templateVersionId == id)
+     || (request.resource.data.status == 'Ready' && request.resource.data.renderer == 'source-sheet' && getAfter(/databases/$(database)/documents/signatureMappings/$(id)).data.templateVersionId == id));
+   allow update: if admin() && recent() && resource.data.status == 'Print Setup Required'
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['layoutJson','updatedBy','updatedAt'])
+    && request.resource.data.layoutJson is string && request.resource.data.layoutJson.size() < 700001
+    && request.resource.data.updatedBy == request.auth.uid && request.resource.data.updatedAt == request.time;
+   allow delete: if false;
+  }
+  match /templateChunks/{id} {
+   allow get: if member();
+   allow list: if admin() && request.query.limit <= 100;
+   function belongsToNewTemplate(d) {
+    let t = getAfter(/databases/$(database)/documents/templateVersions/$(d.templateVersionId)).data;
+    return d.sourceHash == t.sourceHash && t.createdAt == request.time;
+   }
+   allow create: if admin() && freshGoogle() && request.resource.data.keys().hasOnly(['templateVersionId','sourceHash','index','total','data','createdBy','createdAt'])
+    && request.resource.data.templateVersionId is string && request.resource.data.index is int && request.resource.data.index >= 0 && request.resource.data.index < 32
+    && request.resource.data.total is int && request.resource.data.total > 0 && request.resource.data.total <= 32 && request.resource.data.index < request.resource.data.total
+    && id == request.resource.data.templateVersionId + '__' + string(request.resource.data.index)
+    && request.resource.data.data is string && request.resource.data.data.size() <= 873816 && request.resource.data.data.matches('[A-Za-z0-9+/]*={0,2}')
+    && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time
+    && belongsToNewTemplate(request.resource.data);
+   allow update, delete: if false;
+  }
+  match /importSources/{id} {
+   function importSourceMatches(d) {
+    let t = getAfter(/databases/$(database)/documents/templateVersions/$(d.templateVersionId)).data;
+    return d.sourceHash == t.sourceHash && d.machineId == t.machineId && d.sheetName == t.sheetName;
+   }
+   allow get: if admin();
+   allow list: if admin() && request.query.limit <= 100;
+   allow create: if admin() && freshGoogle() && request.resource.data.keys().hasOnly(['sourceHash','sheetName','machineId','templateVersionId','actorUid','at'])
+    && id == request.resource.data.sourceHash + '__' + request.resource.data.sheetName
+    && request.resource.data.actorUid == request.auth.uid && request.resource.data.at == request.time
+    && importSourceMatches(request.resource.data);
+   allow update, delete: if false;
+  }
+  match /importErrors/{id} {
+   allow get: if admin();
+   allow list: if admin() && request.query.limit <= 100;
+   allow create: if admin() && request.resource.data.keys().hasOnly(['actorUid','sourceFile','sourceHash','message','status','at'])
+    && request.resource.data.actorUid == request.auth.uid && request.resource.data.at == request.time
+    && request.resource.data.sourceFile is string && request.resource.data.sourceFile.size() <= 250 && request.resource.data.sourceHash is string && request.resource.data.sourceHash.size() <= 64
+    && request.resource.data.message is string && request.resource.data.message.size() <= 2000 && request.resource.data.status == 'Import Failed';
+   allow update, delete: if false;
+  }
+  match /importJobs/{id} {
+   allow read: if admin();
+   allow create: if admin() && request.resource.data.actorUid == request.auth.uid && request.resource.data.at == request.time;
+   allow update, delete: if false;
+  }
+  function slotKey(d) {
+   let t = get(/databases/$(database)/documents/templateVersions/$(d.templateVersionId)).data;
+   return d.machineId + '__' + t.get('formFamily','routine') + '__' + t.frequency + '__' + d.date;
+  }
+  function slotMetadata(d) {
+   let t = get(/databases/$(database)/documents/templateVersions/$(d.templateVersionId)).data;
+   return d.slotId == slotKey(d) && d.formFamily == t.get('formFamily','routine') && d.inspectionType == t.frequency;
+  }
+  function uniquenessReady() { return get(/databases/$(database)/documents/inspectionControl/uniqueness).data.state == 'ready'; }
+  function inspectionWritesOpen() { return uniquenessReady(); }
+  function normalSlotOK(id,d) {
+   let s = getAfter(/databases/$(database)/documents/inspectionSlots/$(slotKey(d))).data;
+   return id == 'normal__' + slotKey(d) && slotMetadata(d) && d.inspectionKind == 'normal'
+    && d.reinspectionRequestId == '' && d.parentInspectionId == ''
+    && s.inspectionId == id && s.status == d.status && s.revision == d.revision;
+  }
+  function reinspectionOK(id,d) {
+   let r = getAfter(/databases/$(database)/documents/reinspectionRequests/$(d.reinspectionRequestId)).data;
+   let prior = get(/databases/$(database)/documents/reinspectionRequests/$(d.reinspectionRequestId)).data;
+   return d.inspectionKind == 'reinspection' && slotMetadata(d) && id == 'reinspect__' + d.reinspectionRequestId
+    && r.inspectionId == id && r.parentInspectionId == d.parentInspectionId
+    && r.machineId == d.machineId && r.formFamily == d.formFamily && r.frequency == d.inspectionType && r.inspectionDate == d.date
+    && r.requestedBy == request.auth.uid && prior.status == 'Approved' && r.status == 'Consumed' && r.consumedAt == request.time;
+  }
+  function slotSummaryUpdated(id,d) {
+   // Identity is immutable. Legacy documents derive the same family/type slot
+   // from their immutable template; new documents already carry the slot ID.
+   let key = d.get('slotId','') == '' ? slotKey(d) : d.slotId;
+   return d.get('inspectionKind','') == 'reinspection' ||
+    getAfter(/databases/$(database)/documents/inspectionSlots/$(key)).data.revision == d.revision;
+  }
+  match /inspectionControl/{id} {
+   allow get: if member();
+   allow list: if admin() && request.query.limit <= 100;
+   allow write: if false;
+  }
+  match /inspectionSlots/{id} {
+   function consistent() {
+    let d = request.resource.data;
+    let p = getAfter(/databases/$(database)/documents/inspections/$(d.inspectionId)).data;
+    return d.keys().hasOnly(['machineId','formFamily','frequency','date','inspectionId','status','revision','createdAt','updatedAt'])
+     && id == slotKey(p) && d.machineId == p.machineId && d.date == p.date && d.formFamily == get(/databases/$(database)/documents/templateVersions/$(p.templateVersionId)).data.get('formFamily','routine')
+     && d.frequency == get(/databases/$(database)/documents/templateVersions/$(p.templateVersionId)).data.frequency
+     && d.status == p.status && d.revision == p.revision && d.updatedAt == request.time && p.updatedAt == request.time;
+   }
+   allow get: if member();
+   allow list: if admin() && request.query.limit <= 100;
+   allow create: if role('operator') && uniquenessReady() && consistent() && request.resource.data.createdAt == request.time
+    && !exists(/databases/$(database)/documents/inspections/$(request.resource.data.inspectionId))
+    && getAfter(/databases/$(database)/documents/inspections/$(request.resource.data.inspectionId)).data.ownerUid == request.auth.uid
+    && normalSlotOK(request.resource.data.inspectionId, getAfter(/databases/$(database)/documents/inspections/$(request.resource.data.inspectionId)).data);
+   allow update: if member() && inspectionWritesOpen() && consistent()
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','revision','updatedAt'])
+    && request.resource.data.revision == resource.data.revision + 1
+    && getAfter(/databases/$(database)/documents/inspections/$(resource.data.inspectionId)).data.revision == get(/databases/$(database)/documents/inspections/$(resource.data.inspectionId)).data.revision + 1;
+   allow delete: if false;
+  }
+  function requestLogged(id,d,from) {
+   let a = getAfter(/databases/$(database)/documents/reinspectionAuditLogs/$(id + '_' + string(d.revision))).data;
+   return a.requestId == id && a.revision == d.revision && a.from == from && a.to == d.status && a.actorUid == request.auth.uid && a.at == request.time && a.reason == (d.status in ['Approved','Rejected'] ? d.decisionReason : d.reason);
+  }
+  match /reinspectionRequests/{id} {
+   allow get, list: if member() && (resource.data.requestedBy == request.auth.uid || role('reviewer') || admin()) && (request.method == 'get' || request.query.limit <= 100);
+   allow create: if role('operator') && recent() && uniquenessReady()
+    && request.resource.data.keys().hasOnly(['inspectionDate','slotId','parentInspectionId','machineId','formFamily','frequency','date','reason','requestedBy','requestedByName','requestedAt','status','revision','approvedBy','approvedByName','decisionReason','decidedAt','consumedAt','inspectionId'])
+    && id.matches('[a-zA-Z0-9-]{1,100}') && request.resource.data.inspectionId == 'reinspect__' + id
+    && request.resource.data.inspectionDate is string && request.resource.data.inspectionDate.matches('20[0-9]{2}-[0-9]{2}-[0-9]{2}')
+    && request.resource.data.requestedBy == request.auth.uid && request.resource.data.requestedByName == user().name && request.resource.data.requestedAt == request.time
+    && request.resource.data.status == 'Pending' && request.resource.data.revision == 0 && request.resource.data.approvedBy == '' && request.resource.data.approvedByName == '' && request.resource.data.decisionReason == '' && request.resource.data.decidedAt == null && request.resource.data.consumedAt == null
+    && request.resource.data.reason is string && request.resource.data.reason.size() <= 2000 && request.resource.data.reason.matches('(?s).*\\S.*')
+    && request.resource.data.slotId == request.resource.data.machineId + '__' + request.resource.data.formFamily + '__' + request.resource.data.frequency + '__' + request.resource.data.date
+    && get(/databases/$(database)/documents/inspectionSlots/$(request.resource.data.slotId)).data.inspectionId == request.resource.data.parentInspectionId
+    && get(/databases/$(database)/documents/inspectionSlots/$(request.resource.data.slotId)).data.status != 'Conflict'
+    && get(/databases/$(database)/documents/inspectionSlots/$(request.resource.data.slotId)).data.machineId == request.resource.data.machineId
+    && get(/databases/$(database)/documents/inspectionSlots/$(request.resource.data.slotId)).data.formFamily == request.resource.data.formFamily
+    && get(/databases/$(database)/documents/inspectionSlots/$(request.resource.data.slotId)).data.frequency == request.resource.data.frequency
+    && get(/databases/$(database)/documents/inspectionSlots/$(request.resource.data.slotId)).data.date == request.resource.data.date
+    && requestLogged(id,request.resource.data,'');
+   allow update: if member() && request.resource.data.revision == resource.data.revision + 1 && (
+    (recent() && (role('reviewer') || admin()) && resource.data.status == 'Pending' && request.auth.uid != resource.data.requestedBy
+     && request.resource.data.status in ['Approved','Rejected'] && request.resource.data.approvedBy == request.auth.uid && request.resource.data.approvedByName == user().name && request.resource.data.decidedAt == request.time
+     && request.resource.data.decisionReason is string && request.resource.data.decisionReason.size() <= 2000 && request.resource.data.decisionReason.matches('(?s).*\\S.*')
+     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','revision','approvedBy','approvedByName','decisionReason','decidedAt']) && requestLogged(id,request.resource.data,'Pending'))
+    || (role('operator') && resource.data.requestedBy == request.auth.uid && resource.data.status == 'Approved' && request.resource.data.status == 'Consumed' && request.resource.data.consumedAt == request.time
+     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','revision','consumedAt'])
+     && !exists(/databases/$(database)/documents/inspections/$(resource.data.inspectionId))
+     && getAfter(/databases/$(database)/documents/inspections/$(resource.data.inspectionId)).data.reinspectionRequestId == id
+     && reinspectionOK(resource.data.inspectionId,getAfter(/databases/$(database)/documents/inspections/$(resource.data.inspectionId)).data) && requestLogged(id,request.resource.data,'Approved')));
+   allow delete: if false;
+  }
+  match /reinspectionAuditLogs/{id} {
+   allow get, list: if member() && (role('reviewer') || admin() || get(/databases/$(database)/documents/reinspectionRequests/$(resource.data.requestId)).data.requestedBy == request.auth.uid) && (request.method == 'get' || request.query.limit <= 100);
+   allow create: if member() && request.resource.data.keys().hasOnly(['requestId','revision','from','to','actorUid','reason','at'])
+    && request.resource.data.actorUid == request.auth.uid && request.resource.data.at == request.time && request.resource.data.reason is string && request.resource.data.reason.size() <= 2000
+    && id == request.resource.data.requestId + '_' + string(request.resource.data.revision)
+    && getAfter(/databases/$(database)/documents/reinspectionRequests/$(request.resource.data.requestId)).data.revision == request.resource.data.revision
+    && getAfter(/databases/$(database)/documents/reinspectionRequests/$(request.resource.data.requestId)).data.status == request.resource.data.to
+    && getAfter(/databases/$(database)/documents/reinspectionRequests/$(request.resource.data.requestId)).data.requestedBy == (request.resource.data.to in ['Pending','Consumed'] ? request.auth.uid : getAfter(/databases/$(database)/documents/reinspectionRequests/$(request.resource.data.requestId)).data.requestedBy)
+    && ((!exists(/databases/$(database)/documents/reinspectionRequests/$(request.resource.data.requestId)) && request.resource.data.revision == 0 && request.resource.data.from == '') ||
+      (get(/databases/$(database)/documents/reinspectionRequests/$(request.resource.data.requestId)).data.revision + 1 == request.resource.data.revision && get(/databases/$(database)/documents/reinspectionRequests/$(request.resource.data.requestId)).data.status == request.resource.data.from));
+   allow update, delete: if false;
+  }
+
+  match /inspections/{id} {
+   allow get: if member() && (!exists(/databases/$(database)/documents/inspections/$(id)) || readable(resource.data));
+   allow list: if readable(resource.data) && request.query.limit <= 100;
+   allow create: if role('operator') && uniquenessReady() && shape(request.resource.data)
+    && request.resource.data.ownerUid == request.auth.uid && request.resource.data.ownerName == user().name
+    && request.resource.data.get('signatureRefs',{}) == {} && request.resource.data.get('signatureMappingId','') == ''
+    && request.resource.data.revision == 0 && request.resource.data.status == 'Draft' && request.resource.data.reason == ''
+    && request.resource.data.createdAt == request.time && request.resource.data.submittedAt == null
+    && request.resource.data.reviewedAt == null && request.resource.data.acknowledgedAt == null && request.resource.data.completedAt == null
+    && request.resource.data.reviewedBy == '' && request.resource.data.reviewedUid == '' && request.resource.data.acknowledgedBy == '' && request.resource.data.acknowledgedUid == ''
+    && request.resource.data.machineId == get(/databases/$(database)/documents/templateVersions/$(request.resource.data.templateVersionId)).data.machineId
+    && get(/databases/$(database)/documents/machines/$(request.resource.data.machineId)).data.active == true
+    && request.resource.data.machineName == get(/databases/$(database)/documents/machines/$(request.resource.data.machineId)).data.name
+    && request.resource.data.assetCode == request.resource.data.machineId
+    && (normalSlotOK(id,request.resource.data) || reinspectionOK(id,request.resource.data))
+    && validResults(id,request.resource.data,false) && logged(id,request.resource.data,'');
+   allow update: if member() && inspectionWritesOpen() && shape(request.resource.data) && slotSummaryUpdated(id,request.resource.data) && request.resource.data.revision == resource.data.revision + 1
+    && updateAllowed(id,request.resource.data,resource.data) && logged(id,request.resource.data,resource.data.status);
+   allow delete: if false;
+  }
+  match /inspectionSections/{sectionId} {
+   function validWrite() {
+    let d = request.resource.data;
+    let parent = getAfter(/databases/$(database)/documents/inspections/$(d.inspectionId)).data;
+    let items = get(/databases/$(database)/documents/templateVersions/$(parent.templateVersionId)).data.items;
+    let offset = d.index * 8;
+    let expectedSize = items.size() - offset > 8 ? 8 : items.size() - offset;
+    return d.keys().hasOnly(['inspectionId','index','results','complete','revision','updatedAt'])
+     && d.index is int && d.index >= 0 && d.index <= 3 && d.complete is bool && d.results is list && expectedSize > 0 && d.results.size() == expectedSize
+     && sectionId == d.inspectionId + '_' + string(d.index) && parent.ownerUid == request.auth.uid && parent.status in ['Draft','Returned']
+     && d.revision == parent.revision && d.updatedAt == request.time
+     && (!exists(/databases/$(database)/documents/inspections/$(d.inspectionId)) ? parent.revision == 0 : parent.revision == get(/databases/$(database)/documents/inspections/$(d.inspectionId)).data.revision + 1)
+     && validSection(d.results,items,offset,d.complete);
+   }
+   allow read: if admin();
+   allow create, update: if role('operator') && validWrite();
+   allow delete: if false;
+  }
+  match /auditLogs/{id} {
+   allow get, list: if admin() || (readable(get(/databases/$(database)/documents/inspections/$(resource.data.inspectionId)).data) && (request.method == 'get' || request.query.limit <= 100));
+   allow create: if member() && request.resource.data.keys().hasOnly(['inspectionId','revision','from','to','actorUid','actorName','reason','results','at','signatureId','signatureRole','signatureVersion'])
+    && request.resource.data.actorUid == request.auth.uid && request.resource.data.actorName == user().name && request.resource.data.at == request.time
+    && id == request.resource.data.inspectionId + '_' + string(request.resource.data.revision)
+    && getAfter(/databases/$(database)/documents/inspections/$(request.resource.data.inspectionId)).data.revision == request.resource.data.revision
+    && (!exists(/databases/$(database)/documents/inspections/$(request.resource.data.inspectionId)) || get(/databases/$(database)/documents/inspections/$(request.resource.data.inspectionId)).data.revision + 1 == request.resource.data.revision)
+    && getAfter(/databases/$(database)/documents/inspections/$(request.resource.data.inspectionId)).data.results == request.resource.data.results
+    && getAfter(/databases/$(database)/documents/inspections/$(request.resource.data.inspectionId)).data.status == request.resource.data.to;
+   allow update, delete: if false;
+  }
+  function notificationEditor() { return admin() && recent(); }
+  function email(v) { return v is string && v.size() > 3 && v.size() <= 254 && v.matches('[^\\s@,;<>]+@[^\\s@,;<>]+[.][^\\s@,;<>]+'); }
+  function emailGroup(v) { return v is list && v.size() <= 30; }
+  match /userAuthEmails/{uid} {
+   allow get: if signed() && (request.auth.uid == uid || admin());
+   allow list: if admin() && request.query.limit <= 100;
+   allow create, update: if signed() && request.auth.uid == uid
+    && request.auth.token.firebase.sign_in_provider == 'google.com' && request.auth.token.email_verified == true
+    && request.resource.data.keys().hasOnly(['userId','email','emailVerified','provider','disabled','updatedAt'])
+    && request.resource.data.userId == uid && request.resource.data.email == request.auth.token.email
+    && request.resource.data.emailVerified == true && request.resource.data.provider == 'google.com' && request.resource.data.disabled == false
+    && request.resource.data.updatedAt == request.time;
+   allow delete: if false;
+  }
+  match /notificationSettings/{id} {
+   function settingsOK() {
+    let d = request.resource.data;
+    return id == 'global' && d.keys().hasOnly(['notificationMode','emergencyStop','workflowEnabled','expectedSenderEmail','testRecipient','appBaseUrl','overdueHours','enabledEvents','readinessRouteId','readinessDepartmentId','readinessRecipientUid','readinessMachineId','readinessReviewerUid','readinessAcknowledgerUid','readinessOperatorUid','updatedAt','updatedBy'])
+     && d.get('enabledEvents',['Submitted','Returned','Reviewed','Overdue']) is list
+     && d.get('enabledEvents',['Submitted','Returned','Reviewed','Overdue']).hasOnly(['Submitted','Returned','Reviewed','Overdue','Acknowledged','Completed'])
+     && d.workflowEnabled == false && d.get('notificationMode','automatic-role') == 'automatic-role' && d.get('emergencyStop',false) is bool && email(d.expectedSenderEmail) && email(d.testRecipient)
+     && d.appBaseUrl is string && d.appBaseUrl.size() <= 500 && d.appBaseUrl.matches('https://[^/?#@\\s]+')
+     && d.overdueHours is int && d.overdueHours >= 1 && d.overdueHours <= 720
+     && d.updatedAt == request.time && d.updatedBy == request.auth.uid;
+   }
+   allow get: if admin();
+   allow list: if admin() && request.query.limit <= 100;
+   allow create, update: if notificationEditor() && settingsOK();
+   allow delete: if false;
+  }
+  match /notificationRoutes/{machineId} {
+   allow get: if admin();
+   allow list: if admin() && request.query.limit <= 100;
+   allow create, update: if notificationEditor() && exists(/databases/$(database)/documents/machines/$(machineId))
+    && request.resource.data.keys().hasOnly(['active','externalRecipientsEnabled','reviewerEmails','supervisorEmails','acknowledgerEmails','criticalEmails','criticalItemIds','supervisorUids','criticalUids','updatedAt','updatedBy'])
+    && request.resource.data.get('externalRecipientsEnabled',false) is bool && request.resource.data.active is bool && emailGroup(request.resource.data.reviewerEmails) && emailGroup(request.resource.data.supervisorEmails)
+    && emailGroup(request.resource.data.acknowledgerEmails) && emailGroup(request.resource.data.criticalEmails)
+    && request.resource.data.get('supervisorUids',[]) is list && request.resource.data.get('supervisorUids',[]).size() <= 30 && request.resource.data.get('criticalUids',[]) is list && request.resource.data.get('criticalUids',[]).size() <= 30
+    && request.resource.data.criticalItemIds is list && request.resource.data.criticalItemIds.size() <= 32
+    && request.resource.data.updatedAt == request.time && request.resource.data.updatedBy == request.auth.uid;
+   allow delete: if false;
+  }
+  match /notificationDepartments/{machineId} {
+   allow get: if admin();
+   allow list: if admin() && request.query.limit <= 100;
+   allow create, update: if notificationEditor() && machineId.size() > 0 && machineId.size() <= 600
+    && request.resource.data.keys().hasOnly(['active','externalRecipientsEnabled','reviewerEmails','supervisorEmails','acknowledgerEmails','criticalEmails','criticalItemIds','supervisorUids','criticalUids','updatedAt','updatedBy'])
+    && request.resource.data.get('externalRecipientsEnabled',false) is bool && request.resource.data.active is bool && emailGroup(request.resource.data.reviewerEmails) && emailGroup(request.resource.data.supervisorEmails)
+    && emailGroup(request.resource.data.acknowledgerEmails) && emailGroup(request.resource.data.criticalEmails)
+    && request.resource.data.get('supervisorUids',[]) is list && request.resource.data.get('supervisorUids',[]).size() <= 30 && request.resource.data.get('criticalUids',[]) is list && request.resource.data.get('criticalUids',[]).size() <= 30
+    && request.resource.data.criticalItemIds is list && request.resource.data.criticalItemIds.size() <= 32
+    && request.resource.data.updatedAt == request.time && request.resource.data.updatedBy == request.auth.uid;
+   allow delete: if false;
+  }
+  match /notificationRecipients/{uid} {
+   allow get: if admin();
+   allow list: if admin() && request.query.limit <= 100;
+   allow create, update: if notificationEditor() && exists(/databases/$(database)/documents/users/$(uid))
+    && request.resource.data.keys().hasOnly(['userId','displayName','email','active','delivery','updatedAt','updatedBy'])
+    && request.resource.data.userId == uid && request.resource.data.displayName is string && request.resource.data.displayName.size() > 0 && request.resource.data.displayName.size() <= 200
+    && (email(request.resource.data.email) || (request.resource.data.email == '' && request.resource.data.get('delivery','default') == 'default'))
+    && request.resource.data.get('delivery','default') in ['default','backup','both'] && request.resource.data.active is bool
+    && request.resource.data.updatedAt == request.time && request.resource.data.updatedBy == request.auth.uid;
+   allow delete: if false;
+  }
+  match /notificationRuntime/{id} {
+   allow get: if admin();
+   allow list: if admin() && request.query.limit <= 100;
+   allow write: if false;
+  }
+  match /notificationTestLimits/{uid} {
+   allow get: if admin() && uid == request.auth.uid;
+   allow list: if admin() && request.query.limit <= 100;
+   allow create, update: if notificationEditor() && uid == request.auth.uid
+    && request.resource.data.keys().hasOnly(['lastRequestedAt','updatedBy','lastEventId'])
+    && request.resource.data.updatedBy == request.auth.uid && request.resource.data.lastRequestedAt == request.time
+    && (!exists(/databases/$(database)/documents/notificationTestLimits/$(uid)) || request.time.toMillis() - resource.data.lastRequestedAt.toMillis() >= 60000)
+    && getAfter(/databases/$(database)/documents/notificationOutbox/$(request.resource.data.lastEventId)).data.createdBy == uid
+    && getAfter(/databases/$(database)/documents/notificationOutbox/$(request.resource.data.lastEventId)).data.createdAt == request.time;
+   allow delete: if false;
+  }
+  match /notificationOutbox/{id} {
+   allow get: if admin();
+   allow list: if admin() && request.query.limit <= 100;
+   allow create: if notificationEditor()
+    && request.resource.data.keys().hasOnly(['eventId','eventType','inspectionId','sourceRevision','auditId','sourceStatus','sourceAt','createdBy','status','deliveryState','attempts','uncertain','retryAllowed','createdAt','availableAt'])
+    && request.resource.data.eventId == id && id.matches('test__' + request.auth.uid + '__[a-zA-Z0-9-]+')
+    && request.resource.data.eventType == 'Test' && request.resource.data.inspectionId == '' && request.resource.data.sourceRevision == -1
+    && request.resource.data.auditId == '' && request.resource.data.sourceStatus == '' && request.resource.data.sourceAt == ''
+    && request.resource.data.createdBy == request.auth.uid && request.resource.data.status == 'Pending' && request.resource.data.deliveryState == 'Idle'
+    && request.resource.data.attempts == 0 && request.resource.data.uncertain == false && request.resource.data.retryAllowed == true
+    && request.resource.data.createdAt == request.time && request.resource.data.availableAt == request.time
+    && getAfter(/databases/$(database)/documents/notificationTestLimits/$(request.auth.uid)).data.lastEventId == id
+    && getAfter(/databases/$(database)/documents/notificationTestLimits/$(request.auth.uid)).data.lastRequestedAt == request.time;
+   allow update: if notificationEditor() && resource.data.status == 'Failed' && resource.data.retryAllowed == true
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','availableAt','retryRequestedAt','retryApprovedBy','retryAcknowledgedDuplicateRisk'])
+    && request.resource.data.status == 'Retry' && request.resource.data.availableAt == request.time && request.resource.data.retryRequestedAt == request.time
+    && request.resource.data.retryApprovedBy == request.auth.uid && request.resource.data.retryAcknowledgedDuplicateRisk is bool
+    && (!resource.data.uncertain || request.resource.data.retryAcknowledgedDuplicateRisk == true);
+   allow delete: if false;
+  }
+  match /notificationLogs/{id} {
+   allow get: if admin();
+   allow list: if admin() && request.query.limit <= 100;
+   allow write: if false;
+  }
+  match /{document=**} { allow read, write: if false; }
+ }
+}

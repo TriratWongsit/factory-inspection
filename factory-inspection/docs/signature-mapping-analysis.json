@@ -1,0 +1,368 @@
+{
+  "sourceFile": "../MA-02/MA-07 Robot ป้อนกล่อง.xls",
+  "sourceHash": "3287d40c70266db1c4916f58c6b784a87cdf985aa915c31ad3afa9645928373e",
+  "sheets": [
+    "(แบบฟอร์มเดิม)",
+    "op_รายวัน",
+    "op_รายสัปดาห์",
+    "Robot ป้อนกล่อง"
+  ],
+  "printArea": [],
+  "pageSetupEvidence": "docs/workbook-analysis.json BIFF SETUP; docs/print-bbox.html PDF coordinates, Legal 1008x612, 2-page derivative",
+  "mapping": {
+    "id": "TD-1900000920__OSP-FM-MA-07%2F00__1",
+    "templateVersionId": "TD-1900000920__OSP-FM-MA-07%2F00__1",
+    "sourceHash": "3287d40c70266db1c4916f58c6b784a87cdf985aa915c31ad3afa9645928373e",
+    "sheetName": "Robot ป้อนกล่อง",
+    "version": 1,
+    "pageWidth": 1008,
+    "pageHeight": 612,
+    "firstDayX": 478.137,
+    "firstDayColumn": 7,
+    "dailyColumnWidth": 16.588,
+    "summaryOffsetX": 160,
+    "summaryWidth": 78,
+    "padding": 1.5,
+    "pages": [
+      {
+        "pageIndex": 0,
+        "roles": {
+          "operator": {
+            "row": 20,
+            "top": 385.4,
+            "height": 15.1,
+            "summary": {
+              "x": 307,
+              "y": 386.4,
+              "width": 50,
+              "height": 13.1
+            }
+          },
+          "reviewer": {
+            "row": 21,
+            "top": 400.5,
+            "height": 15.1,
+            "summary": {
+              "x": 307,
+              "y": 401.5,
+              "width": 50,
+              "height": 13.1
+            }
+          },
+          "acknowledger": {
+            "row": 22,
+            "top": 415.6,
+            "height": 11.75,
+            "summary": {
+              "x": 307,
+              "y": 416.6,
+              "width": 50,
+              "height": 9.75
+            }
+          }
+        }
+      },
+      {
+        "pageIndex": 1,
+        "roles": {
+          "operator": {
+            "row": 41,
+            "top": 298,
+            "height": 11.75,
+            "summary": {
+              "x": 307,
+              "y": 299,
+              "width": 50,
+              "height": 9.75
+            }
+          },
+          "reviewer": {
+            "row": 42,
+            "top": 309.75,
+            "height": 11.75,
+            "summary": {
+              "x": 307,
+              "y": 310.75,
+              "width": 50,
+              "height": 9.75
+            }
+          },
+          "acknowledger": {
+            "row": 43,
+            "top": 321.5,
+            "height": 11.75,
+            "summary": {
+              "x": 307,
+              "y": 322.5,
+              "width": 50,
+              "height": 9.75
+            }
+          }
+        }
+      }
+    ]
+  },
+  "inspectedRows": [
+    {
+      "row": 20,
+      "height": {
+        "hpt": 27,
+        "hpx": 27
+      },
+      "cells": [
+        {
+          "cell": "D20",
+          "value": "เจ้าหน้าที่(ผู้รับผิดชอบ) ____________________"
+        },
+        {
+          "cell": "E20",
+          "value": null
+        },
+        {
+          "cell": "F20",
+          "value": null
+        },
+        {
+          "cell": "G20",
+          "value": null
+        },
+        {
+          "cell": "AK20",
+          "value": null
+        }
+      ],
+      "merges": [
+        "A20:C20"
+      ]
+    },
+    {
+      "row": 21,
+      "height": {
+        "hpt": 27,
+        "hpx": 27
+      },
+      "cells": [
+        {
+          "cell": "D21",
+          "value": "ผู้รับผิดชอบงาน(ผู้ตรวจสอบ) _______________"
+        },
+        {
+          "cell": "E21",
+          "value": null
+        },
+        {
+          "cell": "F21",
+          "value": "ผู้ปฏิบัติ"
+        },
+        {
+          "cell": "G21",
+          "value": null
+        },
+        {
+          "cell": "AK21",
+          "value": null
+        }
+      ],
+      "merges": [
+        "A21:C21"
+      ]
+    },
+    {
+      "row": 22,
+      "height": {
+        "hpt": 21,
+        "hpx": 21
+      },
+      "cells": [
+        {
+          "cell": "D22",
+          "value": "ผู้รับผิดชอบงานส่วน(รับทราบ) ______________"
+        },
+        {
+          "cell": "E22",
+          "value": null
+        },
+        {
+          "cell": "F22",
+          "value": "ผู้ตรวจสอบ"
+        },
+        {
+          "cell": "G22",
+          "value": null
+        },
+        {
+          "cell": "AK22",
+          "value": null
+        }
+      ],
+      "merges": [
+        "A22:C22"
+      ]
+    },
+    {
+      "row": 23,
+      "height": {
+        "hpt": 24,
+        "hpx": 24
+      },
+      "cells": [
+        {
+          "cell": "D23",
+          "value": null
+        },
+        {
+          "cell": "E23",
+          "value": null
+        },
+        {
+          "cell": "F23",
+          "value": null
+        },
+        {
+          "cell": "G23",
+          "value": "หมายเหตุ"
+        },
+        {
+          "cell": "AK23",
+          "value": null
+        }
+      ],
+      "merges": [
+        "A23:F23",
+        "G23:AK24"
+      ]
+    },
+    {
+      "row": 33,
+      "height": {
+        "hpt": 23.45,
+        "hpx": 23.45
+      },
+      "cells": [
+        {
+          "cell": "D33",
+          "value": null
+        },
+        {
+          "cell": "E33",
+          "value": "C I L T"
+        },
+        {
+          "cell": "F33",
+          "value": null
+        },
+        {
+          "cell": "G33",
+          "value": 1
+        },
+        {
+          "cell": "AK33",
+          "value": 31
+        }
+      ],
+      "merges": [
+        "A32:A33",
+        "B32:B33",
+        "C32:C33",
+        "D32:D33",
+        "F32:F33"
+      ]
+    },
+    {
+      "row": 41,
+      "height": {
+        "hpt": 21,
+        "hpx": 21
+      },
+      "cells": [
+        {
+          "cell": "D41",
+          "value": "เจ้าหน้าที่(ผู้รับผิดชอบ) ____________________"
+        },
+        {
+          "cell": "E41",
+          "value": null
+        },
+        {
+          "cell": "F41",
+          "value": null
+        },
+        {
+          "cell": "G41",
+          "value": null
+        },
+        {
+          "cell": "AK41",
+          "value": null
+        }
+      ],
+      "merges": [
+        "A41:C41"
+      ]
+    },
+    {
+      "row": 42,
+      "height": {
+        "hpt": 21,
+        "hpx": 21
+      },
+      "cells": [
+        {
+          "cell": "D42",
+          "value": "ผู้รับผิดชอบงาน(ผู้ตรวจสอบ) _______________"
+        },
+        {
+          "cell": "E42",
+          "value": null
+        },
+        {
+          "cell": "F42",
+          "value": "ผู้ปฏิบัติ"
+        },
+        {
+          "cell": "G42",
+          "value": null
+        },
+        {
+          "cell": "AK42",
+          "value": null
+        }
+      ],
+      "merges": [
+        "A42:C42"
+      ]
+    },
+    {
+      "row": 43,
+      "height": {
+        "hpt": 21,
+        "hpx": 21
+      },
+      "cells": [
+        {
+          "cell": "D43",
+          "value": "ผู้รับผิดชอบงานส่วน(รับทราบ) ______________"
+        },
+        {
+          "cell": "E43",
+          "value": null
+        },
+        {
+          "cell": "F43",
+          "value": "ผู้ตรวจสอบ"
+        },
+        {
+          "cell": "G43",
+          "value": null
+        },
+        {
+          "cell": "AK43",
+          "value": null
+        }
+      ],
+      "merges": [
+        "A43:C43"
+      ]
+    }
+  ]
+}

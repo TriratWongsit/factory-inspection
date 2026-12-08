@@ -1,0 +1,197 @@
+{
+  "file": "output/pdf/factory-inspection-reference-matched.pdf",
+  "sha256": "624ed6e35f736dfcd6935a0ae4d7555cc5df9fc0722a88e2b14ee2f7e7953bcd",
+  "referenceSha256": "f8a1483b23b724722072d35cae22bc75853b524d2b6c68492fcc49795e6eb9db",
+  "pages": [
+    {
+      "page": 1,
+      "mediaBox": [
+        0,
+        0,
+        1008,
+        612
+      ],
+      "cropBox": [
+        0,
+        0,
+        1008,
+        612
+      ],
+      "F14Landscape": true,
+      "gridRuleCountReference": 69,
+      "maxGridRuleDeltaPt": 0.0,
+      "greenFillsMatch": true,
+      "headerSizesPt": [
+        9.593625
+      ],
+      "recordSizesPt": [
+        8.274525,
+        9.593625
+      ],
+      "headerMatchesReference": true,
+      "recordsMatchReference": true,
+      "primaryRecordSizePt": 8.27452,
+      "embeddedPrograms": [
+        {
+          "resource": "F1",
+          "name": "/'AngsanaNew-Bold'",
+          "embedded": true,
+          "approved": true
+        },
+        {
+          "resource": "F2",
+          "name": "/'AngsanaNew'",
+          "embedded": true,
+          "approved": true
+        },
+        {
+          "resource": "F3",
+          "name": "/'Calibri'",
+          "embedded": true,
+          "approved": true
+        },
+        {
+          "resource": "F4",
+          "name": "/'Tahoma'",
+          "embedded": true,
+          "approved": true
+        },
+        {
+          "resource": "AngsanaNew-7098480789",
+          "name": "/'AngsanaNew'",
+          "embedded": true,
+          "approved": true
+        },
+        {
+          "resource": "AngsanaNew-Bold-9742682568",
+          "name": "/'AngsanaNew-Bold'",
+          "embedded": true,
+          "approved": true
+        },
+        {
+          "resource": "AngsanaNew-9742682568",
+          "name": "/'AngsanaNew'",
+          "embedded": true,
+          "approved": true
+        }
+      ],
+      "allFontsEmbeddedAndApproved": true,
+      "lineCounts": {
+        "B10": {
+          "reference": 2,
+          "output": 2
+        },
+        "D19": {
+          "reference": 2,
+          "output": 2
+        }
+      },
+      "selectedLineCountsMatch": true,
+      "timeHeaderExactlyTwoLines": true,
+      "monthHeaderSingleLine": true,
+      "dateColumns": 31,
+      "dayWidthsPt": [
+        16.43993999999998,
+        16.44003299999997
+      ],
+      "dateWidthsMatch": true,
+      "extraFooterFound": false,
+      "nonBlank": true
+    },
+    {
+      "page": 2,
+      "mediaBox": [
+        0,
+        0,
+        1008,
+        612
+      ],
+      "cropBox": [
+        0,
+        0,
+        1008,
+        612
+      ],
+      "F14Landscape": true,
+      "gridRuleCountReference": 73,
+      "maxGridRuleDeltaPt": 0.0,
+      "greenFillsMatch": true,
+      "headerSizesPt": [
+        9.593625
+      ],
+      "recordSizesPt": [
+        8.274525,
+        9.593625
+      ],
+      "headerMatchesReference": true,
+      "recordsMatchReference": true,
+      "primaryRecordSizePt": 8.27452,
+      "embeddedPrograms": [
+        {
+          "resource": "F1",
+          "name": "/'AngsanaNew-Bold'",
+          "embedded": true,
+          "approved": true
+        },
+        {
+          "resource": "F2",
+          "name": "/'AngsanaNew'",
+          "embedded": true,
+          "approved": true
+        },
+        {
+          "resource": "F3",
+          "name": "/'Calibri'",
+          "embedded": true,
+          "approved": true
+        },
+        {
+          "resource": "F4",
+          "name": "/'Tahoma'",
+          "embedded": true,
+          "approved": true
+        },
+        {
+          "resource": "AngsanaNew-2000805986",
+          "name": "/'AngsanaNew'",
+          "embedded": true,
+          "approved": true
+        },
+        {
+          "resource": "AngsanaNew-Bold-9750469207",
+          "name": "/'AngsanaNew-Bold'",
+          "embedded": true,
+          "approved": true
+        },
+        {
+          "resource": "AngsanaNew-9750469207",
+          "name": "/'AngsanaNew'",
+          "embedded": true,
+          "approved": true
+        }
+      ],
+      "allFontsEmbeddedAndApproved": true,
+      "lineCounts": {
+        "C40": {
+          "reference": 2,
+          "output": 2
+        }
+      },
+      "selectedLineCountsMatch": true,
+      "timeHeaderExactlyTwoLines": true,
+      "monthHeaderSingleLine": true,
+      "dateColumns": 31,
+      "dayWidthsPt": [
+        16.43993999999998,
+        16.44003299999997
+      ],
+      "dateWidthsMatch": true,
+      "extraFooterFound": false,
+      "nonBlank": true
+    }
+  ],
+  "templateLayoutContentVerified": true,
+  "automatedSamplePass": true,
+  "physicalPrintTested": false,
+  "note": "Static reference streams preserved. Coordinates are rule centres in pt from top-left; dynamic text sizes are effective PDF points, with no second print scaling."
+}

@@ -1,0 +1,20 @@
+{
+  "checkedAt": "2026-11-05T02:16:08.107Z",
+  "project": "machine-inspection-e3ab5",
+  "apply": false,
+  "profiles": 5,
+  "verifiedGoogle": 5,
+  "unavailable": 0,
+  "cacheUpdated": 0,
+  "authApiReadVerified": true,
+  "sentEmails": 0,
+  "roleRecipientCounts": {
+    "reviewer": 2,
+    "acknowledger": 1
+  },
+  "roleQueriesVerified": true,
+  "cloudWorkerVersion": 1,
+  "legacyWorkflowEnabled": false,
+  "emergencyStop": false,
+  "effectiveWorkflowEnabled": false
+}
