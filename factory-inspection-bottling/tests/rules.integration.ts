@@ -28,6 +28,7 @@ import {
 import {
   collection,
   doc,
+  deleteDoc,
   getDoc,
   getDocs,
   limit,
@@ -3641,6 +3642,52 @@ describe("monthly acknowledgment", () => {
       id,
     );
   });
+  it("indexes calendar (weekly/monthly) forms when monthly acknowledgment is on", async () => {
+    await switchOn();
+    const monthly = { ...form, frequency: "monthly" as const, periodPolicy: "calendar-v1" as const };
+    await env.withSecurityRulesDisabled(async (c) => {
+      await updateDoc(doc(c.firestore(), "templateVersions", tid), {
+        frequency: "monthly",
+        periodPolicy: "calendar-v1",
+      });
+    });
+    const id = await start("2026-11-18", monthly);
+    await move(op, id, "Submitted", monthly);
+    await move(rev, id, "Reviewed", monthly);
+  });
+  // Worst case on production 2568 forms: 32 items with readings, a prepared-sheet
+  // print profile and no signature mapping, while monthly acknowledgment is on.
+  it.each([4, 32])(
+    "lets a technician submit and a reviewer approve a %i-item monthly maintenance form within Rules limits",
+    async (size) => {
+      await switchOn();
+      const tech: UserProfile = { ...op, roles: ["operator", "technician"] };
+      const items = Array.from({ length: size }, (_, i) => ({
+        ...form.items[i % form.items.length],
+        id: `item-${i + 1}`,
+        order: i + 1,
+      }));
+      const maintenance = { ...form, items, frequency: "monthly" as const, periodPolicy: "calendar-v1" as const,
+        audience: "maintenance" as const, formFamily: "maintenance" };
+      await env.withSecurityRulesDisabled(async (c) => {
+        await updateDoc(doc(c.firestore(), "templateVersions", tid), {
+          items, frequency: "monthly", periodPolicy: "calendar-v1", audience: "maintenance", formFamily: "maintenance",
+        });
+        await updateDoc(doc(c.firestore(), "users", op.uid), { roles: tech.roles });
+        await deleteDoc(doc(c.firestore(), "signatureMappings", tid));
+        await setDoc(doc(c.firestore(), "printProfiles", tid), { renderer: "prepared-sheet", status: "Ready",
+          templateVersionId: tid, sourceHash: form.sourceHash });
+      });
+      shared.db = context(op.uid);
+      const draft = newInspection(reference.machine, maintenance, tech, "2026-11-18");
+      draft.results = items.map((item) => ({ itemId: item.id, value: "/", note: "", reading: "380 V" }));
+      await saveDraft(draft, tech, maintenance);
+      await move(tech, draft.id, "Submitted", maintenance);
+      await move(rev, draft.id, "Reviewed", maintenance);
+      shared.db = context(ack.uid);
+      expect((await getMonthlyIndex(tid, "2026-11"))?.reviewed?.["2026-11-18"].id).toBe(draft.id);
+    },
+  );
   it("signs an incomplete month and keeps the original while signing a late amendment", async () => {
     await switchOn();
     const month = "2026-10";

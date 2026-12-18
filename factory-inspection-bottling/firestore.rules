@@ -106,7 +106,6 @@ service cloud.firestore {
     && d.signatureRefs.diff(o.get('signatureRefs',{})).affectedKeys().hasOnly([r]) && d.signatureRefs[r] == ref
     && d.signatureMappingId in [d.templateVersionId, ''] && d.signatureMappingId == snap.mappingId
     && d.signatureMappingId == o.get('signatureMappingId', d.signatureMappingId)
-    && (d.signatureMappingId != '' || pendingPrint(d.templateVersionId))
     && snap.inspectionId == id && snap.role == r && snap.userId == request.auth.uid && snap.revision == d.revision
     && snap.displayName == user().name && snap.signedAt == request.time;
   }
