@@ -11,6 +11,8 @@ import {
   LogIn,
   LogOut,
   Menu,
+  Moon,
+  Sun,
   Settings2,
   ShieldCheck,
   PenLine,
@@ -26,7 +28,16 @@ import {
   type WorkspaceRole,
 } from "../lib/access";
 import { useApp } from "./AppContext";
+import { resolvedTheme, setThemeChoice } from "../lib/theme";
 export default function Layout() {
+  const [dark, setDark] = useState(() => resolvedTheme() === "dark");
+  useEffect(() => {
+    const observer = new MutationObserver(() =>
+      setDark(document.documentElement.dataset.theme === "dark"),
+    );
+    observer.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, []);
   const app = useApp(),
     location = useLocation(),
     navigate = useNavigate();
@@ -286,6 +297,17 @@ export default function Layout() {
                 )}
               </label>
             )}
+            <button
+              className="icon-button theme-toggle"
+              aria-label={dark ? "เปลี่ยนเป็นโหมดสว่าง" : "เปลี่ยนเป็นโหมดมืด"}
+              title={dark ? "โหมดสว่าง" : "โหมดมืด"}
+              onClick={() => {
+                setThemeChoice(dark ? "light" : "dark");
+                setDark(!dark);
+              }}
+            >
+              {dark ? <Sun size={20} /> : <Moon size={20} />}
+            </button>
             {app.signedIn ? (
               <>
                 <Link to="/profile" className="profile-name">

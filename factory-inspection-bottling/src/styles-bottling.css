@@ -1,18 +1,19 @@
 :root {
-  --ink: #271c39;
-  --navy: #36234f;
-  --green: #633dae;
-  --background: #f7f5fa;
-  --border: #e7e0ef;
-  --muted: #685e76;
-  --lavender: #f0e8fa;
-  --action-hover: #50308e;
+  /* Design A: white surfaces, teal accent. Values live in theme.css. */
+  --ink: var(--c-1f2a27);
+  --navy: var(--c-085041);
+  --green: var(--c-0f6e56);
+  --background: var(--c-f5f8f7);
+  --border: var(--c-dfe7e4);
+  --muted: var(--c-5e6b67);
+  --lavender: var(--c-e1f5ee);
+  --action-hover: var(--c-085041);
   color: var(--ink);
   background: var(--background);
 }
 
 .app-shell .sidebar {
-  background: #fff;
+  background: var(--c-ffffff);
   color: var(--ink);
   border-color: var(--border);
   padding: 24px 13px 14px;
@@ -42,7 +43,7 @@
 }
 
 .app-shell .sidebar .workspace {
-  background: #f8f4fc;
+  background: var(--c-f4fcf9);
   border-color: var(--border);
   border-radius: 12px;
   margin-bottom: 13px;
@@ -53,7 +54,7 @@
 }
 
 .app-shell .sidebar nav a {
-  color: #493a5d;
+  color: var(--c-3a5d51);
   font-size: 14px;
   padding-inline: 11px;
 }
@@ -65,7 +66,7 @@
 .app-shell .review-date-controls [aria-pressed="true"] {
   border-color: transparent;
   background: var(--lavender);
-  color: #542e90;
+  color: var(--c-2e906f);
 }
 
 .app-shell .sidebar nav a.active {
@@ -73,7 +74,7 @@
 }
 
 .app-shell .sidebar .mobile-close {
-  color: #59456c;
+  color: var(--c-456c5f);
 }
 
 .app-shell .topbar {
@@ -87,11 +88,11 @@
 }
 
 .app-shell .breadcrumb .slash {
-  color: #9b8cae;
+  color: var(--c-8caea3);
 }
 
 .app-shell .profile-name small {
-  color: #5d3f7d;
+  color: var(--c-3f7d68);
 }
 
 .app-shell main {
@@ -116,11 +117,11 @@
 }
 
 .app-shell .button:not(.primary, .danger) {
-  color: #493365;
+  color: var(--c-336554);
 }
 
 .app-shell .button:hover {
-  background: #f0eaf8;
+  background: var(--c-eaf8f3);
 }
 
 .app-shell .button.primary:hover {
@@ -129,46 +130,46 @@
 }
 
 .app-shell :is(button, a, input, select, textarea):focus-visible {
-  outline-color: #8a59d4;
+  outline-color: var(--c-59d4ab);
 }
 
 .app-shell .data-table thead {
-  background: #f0ebf7;
-  color: #4c3965;
+  background: var(--c-ebf7f3);
+  color: var(--c-396556);
 }
 
 .app-shell .data-table tbody tr:hover {
-  background: #f8f5fb;
+  background: var(--c-f5fbf9);
 }
 
 .app-shell .review-hero {
-  background: #301b50;
+  background: var(--c-1b503e);
 }
 
 .app-shell .review-hero::after {
   background: linear-gradient(
     92deg,
-    #301b50 18%,
-    #321c50 34%,
-    #321c50ec 40%,
-    #321c5094 56%,
-    #2114291a 100%
+    var(--c-1b503e) 18%,
+    var(--c-1c503f) 34%,
+    #0b3d32ec 40%,
+    #0b3d3294 56%,
+    #06231c1a 100%
   );
 }
 
 .app-shell .review-eyebrow {
-  color: #f2e5ff;
+  color: var(--c-e8fcf5);
 }
 
 .app-shell .review-hero .review-hero-button {
-  background: #fff;
-  border-color: #fff;
-  color: #4c2a82;
+  background: var(--c-ffffff);
+  border-color: var(--c-ffffff);
+  color: var(--c-2a8265);
 }
 
 .app-shell .review-hero .review-hero-button:hover {
-  background: #f0e6fb;
-  border-color: #f0e6fb;
+  background: var(--c-e6fbf4);
+  border-color: var(--c-e6fbf4);
 }
 
 .app-shell .overview-hero {
@@ -191,15 +192,15 @@
 }
 
 .app-shell .overview-hero p {
-  color: #f4eafd;
+  color: var(--c-ebfcf6);
 }
 
 .app-shell .overview-legend i {
-  background: #8060bc;
+  background: var(--c-60bc9d);
 }
 
 .app-shell .overview-legend span:last-child i {
-  background: #b45160;
+  background: var(--c-b45160);
 }
 
 .inspection-start {
@@ -251,7 +252,7 @@
   border: 1px solid var(--border);
   border-radius: 12px;
   overflow: hidden;
-  background: #f4eef9;
+  background: var(--c-eef9f5);
 }
 
 .machine-photo-frame img {
@@ -283,7 +284,7 @@
   padding: 18px;
   border: 1px solid var(--border);
   border-radius: 16px;
-  background: white;
+  background: var(--c-ffffff);
   color: var(--ink);
   overflow: auto;
 }
@@ -321,7 +322,7 @@
 }
 
 .machine-photo-upload:focus-within {
-  outline: 3px solid #8a59d4;
+  outline: 3px solid var(--c-59d4ab);
   outline-offset: 3px;
 }
 
@@ -371,16 +372,16 @@
   .app-shell .overview-hero::after {
     background: linear-gradient(
       92deg,
-      #301b50fa,
-      #301b50da 38%,
-      #301b509e 72%,
-      #21142960
+      #0b3d32fa,
+      #0b3d32da 38%,
+      #0b3d329e 72%,
+      #06231c60
     );
   }
 
   .app-shell.inspection-shell .topbar {
-    background: #35254d;
-    border-color: #5e4b79;
+    background: var(--c-254d40);
+    border-color: var(--c-4b796a);
   }
 
   .machine-photo-frame {
@@ -435,4 +436,41 @@
   object-fit: contain;
   border-radius: 8px;
   border: 1px solid var(--border);
+}
+
+/* Start page pickers (design A): tap cards instead of dropdowns. */
+.pick-field, .user-panel fieldset.pick-field { grid-column: 1 / -1; border: 0; margin: 0; padding: 0; min-width: 0; }
+.pick-field legend, .user-panel fieldset.pick-field legend { padding: 0; margin-bottom: 6px; font-size: 14px; color: var(--muted); }
+.pick-card { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; margin: 0; text-align: left; color: var(--ink); background: var(--c-ffffff); border: 1px solid var(--border); border-radius: 12px; }
+.pick-card > svg { color: var(--muted); flex: none; }
+.pick-card span { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.pick-card strong { font-weight: 600; }
+.pick-card small { font-size: 12px; color: var(--muted); }
+.pick-card em { font-style: normal; font-size: 13px; color: var(--green); white-space: nowrap; }
+.pick-card:hover { border-color: var(--green); }
+.pick-card.on { background: var(--lavender); border-color: var(--green); }
+.pick-card.on > svg, .pick-card.on small { color: var(--green); }
+.pick-search { width: 100%; margin-bottom: 8px; }
+.pick-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.pick-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pick-tile { display: flex; flex-direction: column; align-items: flex-start; padding: 12px 14px; margin: 0; text-align: left; color: var(--ink); background: var(--c-ffffff); border: 1px solid var(--border); border-radius: 12px; }
+.pick-tile strong { font-weight: 600; }
+.pick-tile small { font-size: 12px; color: var(--muted); }
+.pick-tile:hover { border-color: var(--green); }
+.pick-tile.on { background: var(--green); border-color: var(--green); color: var(--c-ffffff); }
+.pick-tile.on small { color: var(--lavender); }
+.pick-empty { margin: 0; color: var(--muted); }
+
+/* Design A: a chosen result is a solid button. */
+.inspection-editable .result-buttons button.selected-normal,
+.result-buttons button.selected-normal {
+  background: var(--c-1d9e75);
+  border-color: var(--c-1d9e75);
+  color: var(--c-ffffff);
+}
+.inspection-editable .result-buttons button.selected-defect,
+.result-buttons button.selected-defect {
+  background: var(--c-e24b4a);
+  border-color: var(--c-e24b4a);
+  color: var(--c-ffffff);
 }

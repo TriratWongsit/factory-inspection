@@ -2,6 +2,7 @@ import { currentForms, formEdition } from "../lib/form-audience";
 import { formPeriodLabel } from "../lib/workflow";
 import { hasWorkflowRole } from "../lib/access";
 import { useEffect, useState } from "react";
+import { CircleCheck, Factory } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useApp, errorText } from "./AppContext";
 import { ErrorBox, Loading, PageHead } from "./UI";
@@ -34,6 +35,8 @@ export default function InspectionStart() {
   const [repairDate, setRepairDate] = useState(localDate());
   const [forms, setForms] = useState<TemplateVersion[]>([]),
     [formId, setFormId] = useState("");
+  const [pickMachine, setPickMachine] = useState(false),
+    [machineQuery, setMachineQuery] = useState("");
   const [loadedFormsMachine, setLoadedFormsMachine] = useState<string>();
   const [slot, setSlot] = useState<InspectionSlot | null>(null),
     [existing, setExisting] = useState<Inspection | null>(null);
@@ -168,41 +171,92 @@ export default function InspectionStart() {
         <section className="panel user-panel inspection-start-form">
           <h2>ข้อมูลการตรวจ</h2>
           <div className="form-grid">
-            <label>
-              เครื่องจักร
-              <select
-                value={machineId}
-                disabled={busy}
-                onChange={(e) => setMachineId(e.target.value)}
-              >
-                {app.machines.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name} · {m.assetCode}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              ประเภทแบบฟอร์ม
-              <select
-                value={formId}
-                disabled={busy || !forms.length}
-                onChange={(e) => setFormId(e.target.value)}
-              >
-                {!forms.length && (
-                  <option value="">
-                    {loadingForms
-                      ? "กำลังโหลดแบบฟอร์ม…"
-                      : "ยังไม่มีแบบฟอร์มสำหรับบทบาทนี้"}
-                  </option>
-                )}
-                {forms.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {formPeriodLabel(t.formFamily, t.frequency)} · {formEdition(t)} · {t.formCode}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <fieldset className="pick-field">
+              <legend>เครื่องจักร</legend>
+              {machine && !pickMachine && (
+                <button
+                  type="button"
+                  className="pick-card on"
+                  disabled={busy}
+                  onClick={() => setPickMachine(true)}
+                >
+                  <Factory size={22} aria-hidden="true" />
+                  <span>
+                    <strong>{machine.name}</strong>
+                    <small>{machine.assetCode}</small>
+                  </span>
+                  <em>เปลี่ยนเครื่อง</em>
+                </button>
+              )}
+              {(pickMachine || !machine) && (
+                <>
+                  <input
+                    type="search"
+                    className="pick-search"
+                    placeholder="ค้นหาชื่อหรือรหัสเครื่อง"
+                    value={machineQuery}
+                    onChange={(e) => setMachineQuery(e.target.value)}
+                  />
+                  <div className="pick-list" role="radiogroup" aria-label="เครื่องจักร">
+                    {app.machines
+                      .filter((m) =>
+                        `${m.name} ${m.assetCode}`
+                          .toLowerCase()
+                          .includes(machineQuery.trim().toLowerCase()),
+                      )
+                      .map((m) => (
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked={m.id === machineId}
+                          key={m.id}
+                          className={`pick-card${m.id === machineId ? " on" : ""}`}
+                          disabled={busy}
+                          onClick={() => {
+                            setMachineId(m.id);
+                            setPickMachine(false);
+                            setMachineQuery("");
+                          }}
+                        >
+                          <Factory size={20} aria-hidden="true" />
+                          <span>
+                            <strong>{m.name}</strong>
+                            <small>{m.assetCode}</small>
+                          </span>
+                          {m.id === machineId && <CircleCheck size={20} aria-hidden="true" />}
+                        </button>
+                      ))}
+                  </div>
+                </>
+              )}
+            </fieldset>
+            <fieldset className="pick-field">
+              <legend>แบบฟอร์ม</legend>
+              {!forms.length ? (
+                <p className="pick-empty">
+                  {loadingForms ? "กำลังโหลดแบบฟอร์ม…" : "ยังไม่มีแบบฟอร์มสำหรับบทบาทนี้"}
+                </p>
+              ) : (
+                <div className="pick-tiles" role="radiogroup" aria-label="แบบฟอร์ม">
+                  {forms.map((t) => (
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={t.id === formId}
+                      key={t.id}
+                      className={`pick-tile${t.id === formId ? " on" : ""}`}
+                      disabled={busy}
+                      onClick={() => setFormId(t.id)}
+                    >
+                      <strong>{formPeriodLabel(t.formFamily, t.frequency)}</strong>
+                      <small>
+                        {formEdition(t)} · {t.formCode}
+                      </small>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </fieldset>
             <label>
               วันที่ตรวจ (เวลาไทย)
               <input

@@ -324,7 +324,7 @@ function WorkspaceOverview() {
                     margin={{ top: 9, right: 13, bottom: 0, left: 0 }}
                   >
                     <CartesianGrid
-                      stroke="#e6dfee"
+                      stroke="var(--border)"
                       vertical={false}
                       strokeDasharray="3 4"
                     />
@@ -342,7 +342,7 @@ function WorkspaceOverview() {
                     <Bar
                       dataKey="normal"
                       name="ปกติ (/)"
-                      fill="#8060bc"
+                      fill="var(--c-1d9e75)"
                       radius={[4, 4, 0, 0]}
                       maxBarSize={22}
                       isAnimationActive={false}
@@ -350,7 +350,7 @@ function WorkspaceOverview() {
                     <Bar
                       dataKey="abnormal"
                       name="ผิดปกติ (X)"
-                      fill="#b45160"
+                      fill="var(--c-e24b4a)"
                       radius={[4, 4, 0, 0]}
                       maxBarSize={22}
                       isAnimationActive={false}
