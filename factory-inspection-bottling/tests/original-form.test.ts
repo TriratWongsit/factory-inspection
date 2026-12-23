@@ -37,17 +37,32 @@ import { printProfilePreview } from "../src/lib/print-preview";
 import { captureLayout } from "../src/lib/source-layout";
 afterEach(() => vi.unstubAllGlobals());
 describe("one original form pipeline", () => {
-  it("ignores static XLS pictures and keeps the Labeller cell note outside that exception", async () => {
+  it("reads XLS page-number text boxes as page numbers", () => {
+    const robot = readWorkbook(
+      Uint8Array.from(fs.readFileSync("../MA-02/MA-07 Robot ป้อนกล่อง.xls")).buffer,
+    );
+    const layout = captureLayout(robot, "Robot ป้อนกล่อง");
+    expect(layout.shapes).toEqual([]);
+    expect(layout.features).toEqual([]);
+    expect(layout.pageNumberBoxes?.map((box) => box.row)).toEqual([0, 27]);
+  });
+  it("ignores static XLS pictures and unprinted cell notes, but keeps real text boxes", async () => {
     const labeller = readWorkbook(
       Uint8Array.from(fs.readFileSync("../MA-02/MA-07 Labeller.xls")).buffer,
     );
     const production = captureLayout(labeller, "Labeller_2024");
     expect(labeller.Sheets.Labeller_2024.B37?.c?.length).toBeGreaterThan(0);
-    expect(production.features).toContain(xlsDrawingIssues[0]);
+    // The B37 note is a cell comment (Obj type 0x19), which Excel does not print.
+    expect(production.features).toEqual([]);
+    expect(production.shapes).toEqual([]);
     expect(production.ignoredPictures).toBeUndefined();
     const training = captureLayout(labeller, "ภาพทบทวน MA-07ช่าง");
     expect(training.ignoredPictures).toBe(3);
-    expect(training.features).toContain(xlsDrawingIssues[0]);
+    // The drawing continues across MSODRAWING records; its title text box is real.
+    expect(training.features).toEqual([]);
+    expect(training.shapes?.map((shape) => shape.text)).toEqual([
+      "ทบทวน MA-07 (ช่าง) เครื่องปิดฉลาก-แสตมป์",
+    ]);
 
     const stream = (book: ReturnType<typeof readWorkbook>) =>
       (

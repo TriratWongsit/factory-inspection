@@ -80,6 +80,7 @@ function biffStyles(w: SourceBook, sheetName: string) {
     shapeText = "",
     awaitingRuns = false;
   let ignoredPictures = 0;
+  let objectType = -1;
   function isStaticPicture(drawingStart: number, drawingEnd: number) {
     // The associated Obj follows the OfficeArtClientData marker. A drawing
     // may carry adjacent Continue records before that marker.
@@ -119,7 +120,11 @@ function biffStyles(w: SourceBook, sheetName: string) {
           n = view.getUint32(pos + 4, true),
           next = pos + 8 + n;
         if (next > end) {
-          features.push(xlsDrawingIssues[0]);
+          // BIFF8 splits one drawing across MSODRAWING records at shape
+          // boundaries, so an open container continues in the next record.
+          // Only an atom cut mid-way is unreadable.
+          if ((view.getUint16(pos, true) & 15) === 15) walk(pos + 8, end);
+          else features.push(xlsDrawingIssues[0]);
           break;
         }
         if (tag === 0xf010 && n >= 18) {
@@ -274,6 +279,8 @@ function biffStyles(w: SourceBook, sheetName: string) {
         if (isStaticPicture(start, start + len)) ignoredPictures++;
         else escher(b.subarray(start, start + len));
       }
+      // Obj/ftCmo: 0x19 is a cell comment (Note), which Excel does not print.
+      if (id === 0x5d && len >= 6 && u16(0) === 0x15) objectType = u16(4);
       if (id === 0x1b6 && len >= 14) {
         textLeft = u16(10);
         shapeText = "";
@@ -288,6 +295,9 @@ function biffStyles(w: SourceBook, sheetName: string) {
           );
         textLeft -= n;
         if (!textLeft) awaitingRuns = true;
+      } else if (id === 0x3c && awaitingRuns && lastAnchor && objectType === 0x19) {
+        awaitingRuns = false;
+        lastAnchor = undefined;
       } else if (id === 0x3c && awaitingRuns && lastAnchor) {
         const font = fonts[len >= 4 ? u16(2) : 0] || fonts[0];
         shapes.push({
@@ -566,13 +576,21 @@ export function captureLayout(
   const printBounds = XLSX.utils.decode_range(selectedRange);
   bounds.e.r = Math.min(1000, printBounds.e.r);
   bounds.e.c = Math.min(100, printBounds.e.c);
+  // XLS text boxes that only print "n/m" are page numbers, like the XLSX ones.
+  const biffShapes = (biff.shapes || []).filter((s) => s.row <= bounds.e.r && s.column <= bounds.e.c);
+  const biffPageNumbers =
+    biff.found && biffShapes.length && biffShapes.every((s) => /^\d+\s*\/\s*\d+$/.test(s.text.trim()))
+      ? biffShapes.map(({ row, column, endRow, endColumn }) => ({ row, column, endRow, endColumn }))
+      : undefined;
+  if (biffPageNumbers) biff.shapes = [];
   const pageNumberBoxes =
-    openXml &&
+    biffPageNumbers ??
+    (openXml &&
     /<drawing\b/.test(openXml.xml) &&
     !/<conditionalFormatting\b|<oleObjects?\b|<controls?\b/.test(openXml.xml)
       ? xlsxPageNumbers(openXml.drawing, bounds.e.r, bounds.e.c)
-      : undefined;
-  if (pageNumberBoxes) biff.features = [];
+      : undefined);
+  if (pageNumberBoxes && !biffPageNumbers) biff.features = [];
   const isWithinBounds = (address: string) => {
     const { r, c } = XLSX.utils.decode_cell(address);
     return r <= bounds.e.r && c <= bounds.e.c;

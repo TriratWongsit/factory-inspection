@@ -77,8 +77,10 @@ describe("technician readings", () => {
   };
 
   it("is required only for maintenance forms", () => {
-    expect(needsReading({ audience: "maintenance" })).toBe(true);
-    expect(needsReading({})).toBe(false);
+    expect(needsReading({ audience: "maintenance", frequency: "monthly" })).toBe(true);
+    expect(needsReading({ audience: "maintenance", frequency: "tbm" })).toBe(true);
+    expect(needsReading({ audience: "maintenance", frequency: "daily" })).toBe(false);
+    expect(needsReading({ frequency: "monthly" })).toBe(false);
     expect(validateInspection(base, ["a"], true, false)).toEqual([]);
     expect(validateInspection(base, ["a"], true, true)).toHaveLength(1);
     expect(validateInspection(base, ["a"], false, true)).toEqual([]);

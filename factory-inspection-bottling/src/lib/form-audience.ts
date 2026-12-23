@@ -61,8 +61,10 @@ export function inReviewScope(
 }
 
 // Technician forms record a measured value or observed condition for every checked item.
-export function needsReading(form: Pick<TemplateVersion, "audience">) {
-  return formAudience(form) === "maintenance";
+// Monthly/TBM technician forms record a measured value per item. Daily
+// technician checks (the MA-02 forms) are visual, so a reading is optional.
+export function needsReading(form: Pick<TemplateVersion, "audience" | "frequency">) {
+  return formAudience(form) === "maintenance" && form.frequency !== "daily";
 }
 
 export function formSeriesKey(

@@ -75,8 +75,8 @@ service cloud.firestore {
    return (complete ? completeTbm(d,template) : validTbm(d,template)) && d.results is list && count > 0 && count <= 32 && d.results.size() == count
     && d.results == p0.results.concat(p1.results).concat(p2.results).concat(p3.results)
     && (!complete || (p0.complete && p1.complete && p2.complete && p3.complete
-     // Technician (maintenance) forms are submitted only when every section reports its readings.
-     && (template.get('audience','production') != 'maintenance'
+     // Monthly/TBM technician forms are submitted only when every section reports its readings.
+     && (template.get('audience','production') != 'maintenance' || template.frequency == 'daily'
       || (p0.get('readingsComplete',false) && p1.get('readingsComplete',false) && p2.get('readingsComplete',false) && p3.get('readingsComplete',false)))));
   }
   function shape(d) {
