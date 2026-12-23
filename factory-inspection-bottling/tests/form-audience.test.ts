@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   canStartForm,
+  currentForms,
   inReviewScope,
   inspectionAudience,
   needsReading,
@@ -12,7 +13,7 @@ import {
   isResultIncomplete,
   validateInspection,
 } from "../src/lib/workflow";
-import type { Inspection, UserProfile } from "../src/types";
+import type { Inspection, TemplateVersion, UserProfile } from "../src/types";
 
 describe("form audience", () => {
   it("treats untagged legacy templates as OP forms", () => {
@@ -39,6 +40,22 @@ describe("form audience", () => {
     expect(
       inspectionKindLabel({ formFamily: "tbm-2000", inspectionType: "tbm" }),
     ).toBe("ช่าง · TBM 2,000 ชม.");
+  });
+});
+
+describe("active form selection", () => {
+  const form = (id: string, extra: Partial<TemplateVersion> = {}) =>
+    ({ id, machineId: "M1", frequency: "daily", version: "1", ...extra }) as TemplateVersion;
+  it("pins a series to the legacy form and hides a retired series", () => {
+    const legacy = form("M1__legacy__1");
+    const daily2568 = form("M1__2568-daily", { version: "2568" });
+    const weekly2568 = form("M1__2568-weekly", { frequency: "weekly", version: "2568" });
+    const active = new Map([
+      ["M1__routine__daily", legacy.id],
+      ["M1__routine__weekly", "retired"],
+    ]);
+    expect(currentForms([daily2568, legacy, weekly2568], "operator", active).map((f) => f.id))
+      .toEqual([legacy.id]);
   });
 });
 
