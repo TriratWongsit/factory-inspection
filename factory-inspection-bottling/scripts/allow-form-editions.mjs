@@ -1,6 +1,7 @@
-/* Let every imported edition of a form series be started (e.g. 2570 and 2568
- * daily for OP, MA-02 daily and 2568 monthly/TBM for technicians). The machine's
- * current form stays the default edition. Dry run unless --apply.
+/* Set which forms each role can start. OP (production) gets every OP edition
+ * (2570 and 2568, daily/weekly/monthly); technicians get only the MA-02 daily
+ * forms, so their 2568 monthly/TBM series are retired. The machine's current
+ * form stays the default. Dry run unless --apply.
  *   node scripts/allow-form-editions.mjs [--apply] [--emulator]
  */
 const apply = process.argv.includes("--apply");
@@ -34,14 +35,26 @@ for (const t of await list("templateVersions")) {
   const id = idOf(t), machineId = str(t, "machineId");
   if (!machines.has(machineId)) continue;
   const key = `${machineId}__${str(t, "formFamily") || "routine"}__${str(t, "frequency")}`;
-  series.set(key, [...(series.get(key) || []), { id, machineId, formFamily: str(t, "formFamily") || "routine", frequency: str(t, "frequency"), version: str(t, "version") }]);
+  series.set(key, [...(series.get(key) || []), { id, machineId, formFamily: str(t, "formFamily") || "routine", frequency: str(t, "frequency"), version: str(t, "version"), audience: str(t, "audience") || "production" }]);
 }
 const writes = [];
 for (const [key, forms] of [...series].sort()) {
   // One form per edition: a revised import ("2568-r1") replaces its earlier one ("2568").
   forms.sort((a, b) => a.version.localeCompare(b.version, "en", { numeric: true }));
   const latest = new Map(forms.map((f) => [f.version.replace(/-r\d+$/, ""), f]));
-  forms.splice(0, forms.length, ...latest.values());
+  // Technicians fill MA-02 only.
+  forms.splice(0, forms.length, ...[...latest.values()].filter((f) => f.audience !== "maintenance" || f.version === "MA-02"));
+  if (!forms.length) {
+    const [machineId, formFamily, frequency] = key.split("__");
+    console.log(key.padEnd(42), "retired");
+    writes.push({
+      update: { name: `${root}/activeTemplateVersions/${key}`, fields: {
+        machineId: { stringValue: machineId }, formFamily: { stringValue: formFamily }, frequency: { stringValue: frequency }, versionId: { stringValue: "retired" },
+      } },
+      updateTransforms: [{ fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME" }],
+    });
+    continue;
+  }
   const primary = forms.find((f) => f.id === machines.get(f.machineId)) ?? forms[0];
   const ids = [primary.id, ...forms.filter((f) => f !== primary).map((f) => f.id)];
   console.log(key.padEnd(42), ids.map((i) => forms.find((f) => f.id === i).version).join(" + "));
