@@ -5191,3 +5191,6 @@ textarea {
 .user-panel .users-role { flex-direction: row; }
 .user-panel .users-editor-actions { background: #fff; }
 .user-panel.users-editor { background: #fff; }
+
+.form-edition { grid-column: 1 / -1; border: 0; margin: 0; padding: 0; min-width: 0; }
+.form-edition legend { padding: 0; margin-bottom: 6px; font-size: 14px; color: var(--muted, #5b6660); }

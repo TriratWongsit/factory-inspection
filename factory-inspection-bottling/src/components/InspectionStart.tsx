@@ -1,4 +1,4 @@
-import { currentForms } from "../lib/form-audience";
+import { currentForms, formEdition } from "../lib/form-audience";
 import { formPeriodLabel } from "../lib/workflow";
 import { hasWorkflowRole } from "../lib/access";
 import { useEffect, useState } from "react";
@@ -33,7 +33,8 @@ export default function InspectionStart() {
   const [manualDate, setManualDate] = useState(false);
   const [repairDate, setRepairDate] = useState(localDate());
   const [forms, setForms] = useState<TemplateVersion[]>([]),
-    [formId, setFormId] = useState("");
+    [formId, setFormId] = useState(""),
+    [edition, setEdition] = useState("");
   const [loadedFormsMachine, setLoadedFormsMachine] = useState<string>();
   const [slot, setSlot] = useState<InspectionSlot | null>(null),
     [existing, setExisting] = useState<Inspection | null>(null);
@@ -44,6 +45,8 @@ export default function InspectionStart() {
     [reason, setReason] = useState("");
   const machine = app.machines.find((m) => m.id === machineId),
     form = forms.find((f) => f.id === formId && f.machineId === machineId);
+  const editions = [...new Set(forms.map(formEdition))],
+    editionForms = forms.filter((f) => formEdition(f) === edition);
   const loadingForms = Boolean(
     app.cloud && machine && machine.id !== loadedFormsMachine,
   );
@@ -67,12 +70,11 @@ export default function InspectionStart() {
             workspace === "operator" || workspace === "technician"
               ? currentForms(values, workspace, activeVersions)
               : [];
+          const first =
+            available.find((t) => t.id === m.templateVersionId) ?? available[0];
           setForms(available);
-          setFormId(
-            available.some((t) => t.id === m.templateVersionId)
-              ? m.templateVersionId
-              : available[0]?.id || "",
-          );
+          setEdition(first ? formEdition(first) : "");
+          setFormId(first?.id || "");
         }
       })
       .catch((e) => {
@@ -176,6 +178,29 @@ export default function InspectionStart() {
                 ))}
               </select>
             </label>
+            {editions.length > 0 && (
+              <fieldset className="form-edition">
+                <legend>ฉบับแบบฟอร์ม</legend>
+                <div className="users-segment">
+                  {editions.map((value) => (
+                    <label key={value} className={value === edition ? "on" : ""}>
+                      <input
+                        type="radio"
+                        name="form-edition"
+                        value={value}
+                        checked={value === edition}
+                        disabled={busy}
+                        onChange={() => {
+                          setEdition(value);
+                          setFormId(forms.find((f) => formEdition(f) === value)?.id || "");
+                        }}
+                      />
+                      {value}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
             <label>
               ประเภทแบบฟอร์ม
               <select
@@ -190,7 +215,7 @@ export default function InspectionStart() {
                       : "ยังไม่มีแบบฟอร์มสำหรับบทบาทนี้"}
                   </option>
                 )}
-                {forms.map((t) => (
+                {editionForms.map((t) => (
                   <option key={t.id} value={t.id}>
                     {formPeriodLabel(t.formFamily, t.frequency)} · {t.formCode} · ฉบับ{" "}
                     {t.version}

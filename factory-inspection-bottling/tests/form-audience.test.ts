@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   canStartForm,
   currentForms,
+  formEdition,
   inReviewScope,
   inspectionAudience,
   needsReading,
@@ -56,6 +57,22 @@ describe("active form selection", () => {
     ]);
     expect(currentForms([daily2568, legacy, weekly2568], "operator", active).map((f) => f.id))
       .toEqual([legacy.id]);
+  });
+
+  it("offers every allowed edition of a series, each only to its own role", () => {
+    const daily2570 = form("M1__2570", { sourceFile: "MA-07 รายวัน ปี 2570.xlsx" });
+    const daily2568 = form("M1__2568", { version: "2568-r1" });
+    const ma02 = form("M1__ma02", { version: "MA-02", audience: "maintenance", formFamily: "maintenance" });
+    const monthly = form("M1__tech-2568", { version: "2568-r1", audience: "maintenance", formFamily: "maintenance", frequency: "monthly" });
+    const active = new Map<string, string | string[]>([
+      ["M1__routine__daily", [daily2570.id, daily2568.id]],
+      ["M1__maintenance__daily", ma02.id],
+      ["M1__maintenance__monthly", [monthly.id]],
+    ]);
+    const all = [daily2568, daily2570, ma02, monthly];
+    expect(currentForms(all, "operator", active).map((f) => f.id)).toEqual([daily2568.id, daily2570.id]);
+    expect(currentForms(all, "technician", active).map((f) => f.id)).toEqual([ma02.id, monthly.id]);
+    expect(all.map(formEdition)).toEqual(["ปี 2568", "ปี 2570", "MA-02", "ปี 2568"]);
   });
 });
 

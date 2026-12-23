@@ -494,6 +494,18 @@ it("signs 20 reviewed and 20 acknowledged documents with per-document audit and 
   }
 }, 60000);
 describe("Firestore production authorization", () => {
+  it("starts a new inspection only on an edition the series allows", async () => {
+    const pointer = (data: Record<string, unknown>) =>
+      env.withSecurityRulesDisabled((c) =>
+        setDoc(doc(c.firestore(), "activeTemplateVersions", `${t.machineId}__routine__${t.frequency}`), {
+          machineId: t.machineId, formFamily: "routine", frequency: t.frequency, ...data,
+        }),
+      );
+    await pointer({ versionId: "other-edition" });
+    await assertFails(commit("op", 0, "", "Draft"));
+    await pointer({ versionId: "other-edition", versionIds: ["other-edition", tid] });
+    await assertSucceeds(commit("op", 0, "", "Draft"));
+  });
   it("stores a machine photo separately, lets members read it, and rejects unauthorized changes", async () => {
     const admin: UserProfile = {
       uid: "admin",

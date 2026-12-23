@@ -308,7 +308,8 @@ service cloud.firestore {
    let t = get(/databases/$(database)/documents/templateVersions/$(d.templateVersionId)).data;
    let key = d.machineId + '__' + t.get('formFamily','routine') + '__' + t.frequency;
    let path = /databases/$(database)/documents/activeTemplateVersions/$(key);
-   return d.get('inspectionKind','normal') == 'reinspection' || !exists(path) || get(path).data.versionId == d.templateVersionId;
+   return d.get('inspectionKind','normal') == 'reinspection' || !exists(path) || get(path).data.versionId == d.templateVersionId
+    || d.templateVersionId in get(path).data.get('versionIds', []);
   }
   function printProfileMatchesImport(id, d) {
    let t = getAfter(/databases/$(database)/documents/templateVersions/$(id)).data;

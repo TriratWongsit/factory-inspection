@@ -117,8 +117,13 @@ export async function activeFormVersions(machineId: string) {
       limit(100),
     ),
   );
+  // versionIds lists every edition allowed in the series; versionId alone pins one.
   return new Map(
-    snapshot.docs.map((row) => [row.id, String(row.data().versionId)]),
+    snapshot.docs.map((row) => {
+      const data = row.data();
+      const ids = Array.isArray(data.versionIds) ? data.versionIds.map(String) : [];
+      return [row.id, ids.length ? ids : [String(data.versionId)]] as const;
+    }),
   );
 }
 export async function inspection(id: string) {

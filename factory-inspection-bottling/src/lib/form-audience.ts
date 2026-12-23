@@ -80,16 +80,26 @@ export function formSeriesKey(
 }
 
 // Untagged templates are supported until a series gets an explicit active version.
+// A series may allow several editions (e.g. 2570 and 2568) for the user to choose from.
 export function currentForms(
   versions: TemplateVersion[],
   role: AccountRole,
-  active: ReadonlyMap<string, string> = new Map(),
+  active: ReadonlyMap<string, string | readonly string[]> = new Map(),
 ) {
-  const current = new Map<string, TemplateVersion>();
+  const current = new Map<string, TemplateVersion[]>();
   for (const form of versions) {
     const key = formSeriesKey(form);
     const pinned = active.get(key);
-    if (pinned ? form.id === pinned : !current.has(key)) current.set(key, form);
+    const allowed = pinned === undefined ? undefined : typeof pinned === "string" ? [pinned] : pinned;
+    if (allowed) {
+      if (allowed.includes(form.id)) current.set(key, [...(current.get(key) || []), form]);
+    } else if (!current.has(key)) current.set(key, [form]);
   }
-  return [...current.values()].filter((form) => canStartForm(form, role));
+  return [...current.values()].flat().filter((form) => canStartForm(form, role));
+}
+
+// The edition a user picks on the start page: the form year, or the version name.
+export function formEdition(form: Pick<TemplateVersion, "version" | "sourceFile">) {
+  const year = /^(25\d\d)/.exec(form.version)?.[1] ?? /(?:ปี\s*)(25\d\d)/.exec(form.sourceFile || "")?.[1];
+  return year ? `ปี ${year}` : form.version;
 }
