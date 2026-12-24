@@ -360,6 +360,106 @@ def format_body(doc):
         table._element.addnext(spacer)
 
 
+def render_pdf():
+    subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(DOCS), str(OUT)],
+                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    pdf = OUT.with_suffix(".pdf")
+    text = subprocess.run(["pdftotext", "-layout", str(pdf), "-"], check=True,
+                          capture_output=True, text=True).stdout
+    return [re.sub(r"\s+", "", page) for page in text.split("\f")]
+
+
+def squash(text):
+    return re.sub(r"\s+", "", text)
+
+
+def row_key(tr):
+    cells = tr.findall(qn("w:tc"))
+    texts = ["".join(t.text or "" for t in c.iter(qn("w:t"))) for c in cells]
+    key = squash(texts[0])[:12] if texts else ""
+    if len(key) < 4 and len(texts) > 1:
+        key += squash(texts[1])[:8]
+    return key
+
+
+def captioned_tables(doc):
+    out = []
+    for tbl in doc.element.body.iter(qn("w:tbl")):
+        cap = tbl.getprevious()
+        if cap is None or cap.tag != qn("w:p"):
+            continue
+        text = "".join(t.text or "" for t in cap.iter(qn("w:t")))
+        if re.match(r"ตารางที่ \d+\.\d+", text):
+            out.append((cap, tbl, text))
+    return out
+
+
+def split_one_spanning_table(doc, pages, done):
+    """Split the first captioned table that crosses a page; return True if one was split."""
+    import copy
+    seen = {}
+    for cap, tbl, text in captioned_tables(doc):
+        cap_key = squash(text)
+        nth = seen.get(cap_key, 0)
+        seen[cap_key] = nth + 1
+        if (cap_key, nth) in done:
+            continue
+        hits = [i for i, p in enumerate(pages) if cap_key in p]
+        page = hits[nth] if nth < len(hits) else None
+        rows = tbl.findall(qn("w:tr"))
+        if page is None or len(rows) < 3:
+            done.add((cap_key, nth))
+            continue
+        split_at = None
+        for i, tr in enumerate(rows[1:], start=1):
+            key = row_key(tr)
+            if key and key not in pages[page]:
+                split_at = i
+                break
+        done.add((cap_key, nth))
+        if split_at is None or split_at < 2:
+            continue
+        rest = copy.deepcopy(tbl)
+        for tr in tbl.findall(qn("w:tr"))[split_at:]:
+            tbl.remove(tr)
+        for tr in rest.findall(qn("w:tr"))[1:split_at]:
+            rest.remove(tr)
+        new_cap = copy.deepcopy(cap)
+        base = re.sub(r"\s*\(ต่อ\)$", "", text)
+        runs = new_cap.findall(qn("w:r"))
+        for r in runs[1:]:
+            new_cap.remove(r)
+        head_text = re.match(r"ตารางที่ \d+\.\d+", base).group(0)
+        runs[0].find(qn("w:t")).text = head_text
+        tail = copy.deepcopy(runs[0])
+        tail_t = tail.find(qn("w:t"))
+        tail_t.text = base[len(head_text):] + " (ต่อ)"
+        tail_t.set(qn("xml:space"), "preserve")
+        for b in tail.iter(qn("w:b")):
+            b.set(qn("w:val"), "0")
+        for b in tail.iter(qn("w:bCs")):
+            b.set(qn("w:val"), "0")
+        new_cap.append(tail)
+        ppr = new_cap.find(qn("w:pPr"))
+        pbb = OxmlElement("w:pageBreakBefore")
+        ppr.insert(0, pbb)
+        tbl.addnext(new_cap)
+        new_cap.addnext(rest)
+        return True
+    return False
+
+
+def add_continued_captions(doc, max_rounds=40):
+    """Manual 3.6.5: a table that runs onto the next page repeats as 'ตารางที่ x.y ... (ต่อ)'."""
+    done = set()
+    for _ in range(max_rounds):
+        doc.save(str(OUT))
+        pages = render_pdf()
+        if not split_one_spanning_table(doc, pages, done):
+            return
+        print("  split a table across pages")
+
+
 def main():
     md = prepare_markdown(SRC.read_text(encoding="utf-8"))
     with tempfile.TemporaryDirectory() as tmp:
@@ -373,12 +473,10 @@ def main():
     format_body(doc)
     format_tables(doc)
     landscape_wide_tables(doc)
+    add_continued_captions(doc)
     doc.save(str(OUT))
-    print("wrote", OUT)
-    if "--no-pdf" not in sys.argv:
-        subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(DOCS), str(OUT)],
-                       check=True, stdout=subprocess.DEVNULL)
-        print("wrote", OUT.with_suffix(".pdf"))
+    render_pdf()
+    print("wrote", OUT, "and", OUT.with_suffix(".pdf"))
 
 
 if __name__ == "__main__":
