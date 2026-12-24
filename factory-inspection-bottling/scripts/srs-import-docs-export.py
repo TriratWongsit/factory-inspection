@@ -31,7 +31,7 @@ def main(md_json, pdf_json):
         images = sorted(Path(tmp).glob("fig-*.png"))
         out, skip, captions = [], False, []
         for line in lines:
-            if line.startswith("*Diagram:"):  # widget placeholder: drop it and its fallback text
+            if line.startswith(("*Diagram:", "*Image:")):  # figure placeholder: drop it and its fallback text
                 skip = True
                 continue
             m = re.match(r"รูปที่ (\d+)\.(\d+) ", line)
